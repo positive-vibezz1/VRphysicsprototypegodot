@@ -18,6 +18,7 @@ Steam Frame streamed from a Windows PC through SteamVR.
 - [Requirements](#requirements)
 - [Getting started](#getting-started)
 - [Install on Steam Frame](#install-on-steam-frame)
+- [Install on Quest 3](#install-on-quest-3)
 - [Controls](#controls)
 - [Debug log and session logs](#debug-log-and-session-logs)
 - [Tests](#tests)
@@ -289,6 +290,34 @@ Valve's guide names a Sniper runtime, but Devkit Client's Sniper option runs x86
 See Valve's guides to [loading games](https://partner.steamgames.com/doc/steamhardware/steamframe/loadgames) and
 [Godot on Steam Frame](https://partner.steamgames.com/doc/steamframe/engines/godot).
 
+## Install on Quest 3
+
+The game can also run on a Quest 3 with no PC, as an Android app. This build hasn't been run on a Quest yet.
+
+**Once, to set up the PC:**
+
+1. Install JDK 17 and set **Java SDK Path** to it in **Editor Settings > Export > Android**.
+2. Install the Android SDK in the folder set as **Android SDK Path**, with `platform-tools`, `build-tools/36.1.0`,
+   `platforms/android-36` and `ndk/29.0.14206865`.
+3. Copy `addons/godotopenxrvendors` from `godotopenxrvendorsaddon.zip` in the
+   [Godot OpenXR Vendors 5.1.0 release](https://github.com/GodotVR/godot_openxr_vendors/releases/tag/5.1.0-stable) into
+   `addons/`, then import. It's 82 MB, so it isn't in the repo, and only the Quest build includes it.
+
+**For each build,** signing with Godot's debug key, which is fine for installing on your own headset:
+
+```sh
+mkdir -p build/quest
+GRADLE_OPTS="-Dorg.gradle.daemon=false" GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$APPDATA/Godot/keystores/debug.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android $GODOT --headless --xr-mode off --path . --install-android-build-template --export-release "Quest" build/quest/physics_shooter.apk
+```
+
+Then turn on developer mode for the Quest, connect it by USB, allow USB debugging in the headset and run:
+
+```sh
+adb install -r build/quest/physics_shooter.apk
+```
+
+It's on the headset under **Library > Unknown Sources**.
+
 ## Controls
 
 The controls for the controller you're holding are shown on the table at the range.
@@ -407,8 +436,8 @@ are moved only by forces, impulses and joints; nothing is allocated in per-tick 
 
 - **VR only, single-player, one test range.** No flat-screen mode, multiplayer, menus or game loop yet.
 - **Tested only on a Steam Frame streamed through SteamVR on Windows.** The
-  [standalone Steam Frame build](#install-on-steam-frame) starts on the headset, but nobody has reported how it plays yet. A Quest 3 standalone build
-  (Android export with the Godot OpenXR Vendors plugin) is planned but not set up.
+  [standalone Steam Frame build](#install-on-steam-frame) starts on the headset, but nobody has reported how it plays yet. The
+  [Quest 3 build](#install-on-quest-3) hasn't been run on a Quest yet.
 - **Feel needs a headset.** Tests cover the math, but handling and recoil feel have only been judged by playtesting.
 - **On Oculus Touch, the left Y button is shared** by bullet time and the left hand's fire mode / bolt release, so with
   a gun in the left hand one press does both.
