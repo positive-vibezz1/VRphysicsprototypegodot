@@ -9,7 +9,7 @@ VR-only, single-player **physics sandbox prototype** in Godot. The point is gun 
 - **Physics:** Jolt (`physics/3d/physics_engine = "Jolt Physics"`).
 - **XR:** OpenXR core. No vendor-specific APIs without a fallback. Dev runtime is SteamVR with the Steam Frame streamed from the PC, which is the only setup ruby tests on.
 - **Renderer:** Mobile, so standalone builds stay possible. Don't rely on Forward+-only features.
-- **Standalone targets:** Steam Frame as a native Linux ARM64 app (`Steam Frame` export preset, no plugin, installed with SteamOS Devkit Client, steps in the README); it defaults to 72 Hz at 1728×1728 per eye. Quest 3 later (Android export + Godot OpenXR Vendors plugin). Stay within standalone performance budgets now.
+- **Standalone targets:** Steam Frame as a native Linux ARM64 app (`Steam Frame` export preset, no plugin, installed with SteamOS Devkit Client on runtime Steam Linux Runtime 4.0 ARM64, steps in the README); it defaults to 72 Hz at 1728×1728 per eye. Quest 3 later (Android export + Godot OpenXR Vendors plugin). Stay within standalone performance budgets now.
 - **Tests:** GUT. **Version control:** git.
 
 ## Commands

@@ -251,7 +251,7 @@ Always pass `--xr-mode off` to headless runs, or Godot starts SteamVR and hangs.
 
 ## Install on Steam Frame
 
-The game can also run on the headset with no PC, as a native Linux ARM64 app. This build hasn't been run on a headset yet.
+The game can also run on the headset with no PC, as a native Linux ARM64 app.
 
 **Once, to set up:**
 
@@ -278,13 +278,13 @@ fill in **Title Upload**:
 | Name | `Physics_Shooter_Sandbox` (no spaces allowed) |
 | Local Folder | the full path to `build/steam_frame` |
 | Start Command | `./physics_shooter.arm64` |
-| Runtime | **Steam Linux Runtime 3.0 ARM64 (Sniper)** |
+| Runtime | **Steam Linux Runtime 4.0 ARM64** |
 
 Click **Upload**, then **Start**. After that it's on the headset under **Library > Non-Steam > Devkit Game:
 Physics_Shooter_Sandbox**.
 
-If it doesn't start in VR, add this to the game's launch options in its Steam properties on the headset:
-`XR_RUNTIME_JSON=/opt/steamvr/steamxr_linuxarm64.json %command%`.
+Valve's guide names a Sniper runtime, but Devkit Client's Sniper option runs x86 under emulation, where this app fails with
+"Invalid or Unsupported elf file". Its changelog says the ARM64 Sniper was retired for 4.0 ARM64.
 
 See Valve's guides to [loading games](https://partner.steamgames.com/doc/steamhardware/steamframe/loadgames) and
 [Godot on Steam Frame](https://partner.steamgames.com/doc/steamframe/engines/godot).
@@ -407,7 +407,7 @@ are moved only by forces, impulses and joints; nothing is allocated in per-tick 
 
 - **VR only, single-player, one test range.** No flat-screen mode, multiplayer, menus or game loop yet.
 - **Tested only on a Steam Frame streamed through SteamVR on Windows.** The
-  [standalone Steam Frame build](#install-on-steam-frame) hasn't been run on the headset yet. A Quest 3 standalone build
+  [standalone Steam Frame build](#install-on-steam-frame) starts on the headset, but nobody has reported how it plays yet. A Quest 3 standalone build
   (Android export with the Godot OpenXR Vendors plugin) is planned but not set up.
 - **Feel needs a headset.** Tests cover the math, but handling and recoil feel have only been judged by playtesting.
 - **On Oculus Touch, the left Y button is shared** by bullet time and the left hand's fire mode / bolt release, so with
