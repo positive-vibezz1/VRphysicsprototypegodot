@@ -26,6 +26,7 @@ Git Bash: `GODOT="/d/godot/Godot_v4.7.2-stable_win64_console.exe"`. PowerShell: 
 | Run the game (SteamVR must be running) | `$GODOT --path .` |
 | Rebuild gun models after editing `tools/build_gun_models.gd` (opens a window) | `$GODOT --xr-mode off --path . -s res://tools/build_gun_models.gd` |
 | Build the Steam Frame app into `build/steam_frame/` (needs the 4.7.2 export templates; `--export-debug` keeps `DebugLog` on) | `mkdir -p build/steam_frame && $GODOT --headless --xr-mode off --path . --export-release "Steam Frame" build/steam_frame/physics_shooter.arm64` |
+| Build the Windows app into `build/windows/`; it needs SteamVR running, like the game | `mkdir -p build/windows && $GODOT --headless --xr-mode off --path . --export-release "Windows" build/windows/physics_shooter.exe` |
 | Render the guns to PNGs to check how they look (opens a window) | `$GODOT --xr-mode off --resolution 1600x1000 --path . -s res://tools/render_guns.gd -- <absolute out dir> [open] [zoom=x,y,z,width]` |
 
 Always pass `--xr-mode off` to headless runs: without it Godot starts SteamVR and hangs.

@@ -245,6 +245,7 @@ Then, with SteamVR running and the headset connected:
 | Run without the debug log | `$GODOT --path . -- --no-log` |
 | Open the editor | `$GODOT --path . -e` (then F5 to play) |
 | Check one script for parse errors | `$GODOT --headless --xr-mode off --path . --check-only --script res://path/to/file.gd` |
+| Build a Windows app (needs the export templates; keep the `.pck` next to the `.exe`) | `mkdir -p build/windows && $GODOT --headless --xr-mode off --path . --export-release "Windows" build/windows/physics_shooter.exe` |
 
 Always pass `--xr-mode off` to headless runs, or Godot starts SteamVR and hangs.
 
