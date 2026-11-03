@@ -17,6 +17,7 @@ Steam Frame streamed from a Windows PC through SteamVR.
 - [How it works](#how-it-works)
 - [Requirements](#requirements)
 - [Getting started](#getting-started)
+- [Install on Steam Frame](#install-on-steam-frame)
 - [Controls](#controls)
 - [Debug log and session logs](#debug-log-and-session-logs)
 - [Tests](#tests)
@@ -247,6 +248,46 @@ Then, with SteamVR running and the headset connected:
 
 Always pass `--xr-mode off` to headless runs, or Godot starts SteamVR and hangs.
 
+## Install on Steam Frame
+
+The game can also run on the headset with no PC, as a native Linux ARM64 app. This build hasn't been run on a headset yet.
+
+**Once, to set up:**
+
+1. Install the export templates: in the Godot editor, **Editor > Manage Export Templates > Download and Install**.
+2. Install **SteamOS Devkit Client** on the PC with this link: `steam://install/943760`.
+3. On the headset, turn on **Settings > System > Developer Mode**, then choose **Settings > Developer > Pair new host**.
+4. In Devkit Client, open the **Devkits** tab, click **Register** next to the Frame and confirm on the headset.
+
+**For each build:**
+
+```sh
+mkdir -p build/steam_frame
+$GODOT --headless --xr-mode off --path . --export-release "Steam Frame" build/steam_frame/physics_shooter.arm64
+```
+
+Use `--export-debug` instead to keep the debug log, which saves to `user://session_logs/` on the headset, at some cost
+in speed.
+
+Then connect in Devkit Client with **Connect to devkit by IP**, using `frame` or the hostname you gave the headset, and
+fill in **Title Upload**:
+
+| Field | Value |
+|---|---|
+| Name | `Physics Shooter Sandbox` |
+| Local Folder | the full path to `build/steam_frame` |
+| Start Command | `./physics_shooter.arm64` |
+| Runtime | **Steam Linux Runtime 3.0 ARM64 (Sniper)** |
+
+Click **Upload**, then **Start**. After that it's on the headset under **Library > Non-Steam > Devkit Game: Physics
+Shooter Sandbox**.
+
+If it doesn't start in VR, add this to the game's launch options in its Steam properties on the headset:
+`XR_RUNTIME_JSON=/opt/steamvr/steamxr_linuxarm64.json %command%`.
+
+See Valve's guides to [loading games](https://partner.steamgames.com/doc/steamhardware/steamframe/loadgames) and
+[Godot on Steam Frame](https://partner.steamgames.com/doc/steamframe/engines/godot).
+
 ## Controls
 
 The controls for the controller you're holding are shown on the table at the range.
@@ -364,9 +405,9 @@ are moved only by forces, impulses and joints; nothing is allocated in per-tick 
 ## Known limitations
 
 - **VR only, single-player, one test range.** No flat-screen mode, multiplayer, menus or game loop yet.
-- **Tested only on a Steam Frame streamed through SteamVR on Windows.** Quest 3 and Steam Frame standalone builds are
-  planned (Android export with the Godot OpenXR Vendors plugin) but not set up, and there are no export presets in the
-  repo.
+- **Tested only on a Steam Frame streamed through SteamVR on Windows.** The
+  [standalone Steam Frame build](#install-on-steam-frame) hasn't been run on the headset yet. A Quest 3 standalone build
+  (Android export with the Godot OpenXR Vendors plugin) is planned but not set up.
 - **Feel needs a headset.** Tests cover the math, but handling and recoil feel have only been judged by playtesting.
 - **On Oculus Touch, the left Y button is shared** by bullet time and the left hand's fire mode / bolt release, so with
   a gun in the left hand one press does both.

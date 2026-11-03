@@ -9,7 +9,7 @@ VR-only, single-player **physics sandbox prototype** in Godot. The point is gun 
 - **Physics:** Jolt (`physics/3d/physics_engine = "Jolt Physics"`).
 - **XR:** OpenXR core. No vendor-specific APIs without a fallback. Dev runtime is SteamVR with the Steam Frame streamed from the PC, which is the only setup ruby tests on.
 - **Renderer:** Mobile, so standalone builds stay possible. Don't rely on Forward+-only features.
-- **Later targets:** Quest 3 standalone (Android export + Godot OpenXR Vendors plugin) and Steam Frame standalone. Stay within standalone performance budgets now.
+- **Standalone targets:** Steam Frame as a native Linux ARM64 app (`Steam Frame` export preset, no plugin, installed with SteamOS Devkit Client, steps in the README); it defaults to 72 Hz at 1728×1728 per eye. Quest 3 later (Android export + Godot OpenXR Vendors plugin). Stay within standalone performance budgets now.
 - **Tests:** GUT. **Version control:** git.
 
 ## Commands
@@ -25,6 +25,7 @@ Git Bash: `GODOT="/d/godot/Godot_v4.7.2-stable_win64_console.exe"`. PowerShell: 
 | Run all tests | `$GODOT --headless --xr-mode off --fixed-fps 90 --max-fps 900 --path . -s res://addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit` |
 | Run the game (SteamVR must be running) | `$GODOT --path .` |
 | Rebuild gun models after editing `tools/build_gun_models.gd` (opens a window) | `$GODOT --xr-mode off --path . -s res://tools/build_gun_models.gd` |
+| Build the Steam Frame app into `build/steam_frame/` (needs the 4.7.2 export templates; `--export-debug` keeps `DebugLog` on) | `mkdir -p build/steam_frame && $GODOT --headless --xr-mode off --path . --export-release "Steam Frame" build/steam_frame/physics_shooter.arm64` |
 | Render the guns to PNGs to check how they look (opens a window) | `$GODOT --xr-mode off --resolution 1600x1000 --path . -s res://tools/render_guns.gd -- <absolute out dir> [open] [zoom=x,y,z,width]` |
 
 Always pass `--xr-mode off` to headless runs: without it Godot starts SteamVR and hangs.
