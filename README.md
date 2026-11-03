@@ -274,13 +274,13 @@ fill in **Title Upload**:
 
 | Field | Value |
 |---|---|
-| Name | `Physics Shooter Sandbox` |
+| Name | `Physics_Shooter_Sandbox` (no spaces allowed) |
 | Local Folder | the full path to `build/steam_frame` |
 | Start Command | `./physics_shooter.arm64` |
 | Runtime | **Steam Linux Runtime 3.0 ARM64 (Sniper)** |
 
-Click **Upload**, then **Start**. After that it's on the headset under **Library > Non-Steam > Devkit Game: Physics
-Shooter Sandbox**.
+Click **Upload**, then **Start**. After that it's on the headset under **Library > Non-Steam > Devkit Game:
+Physics_Shooter_Sandbox**.
 
 If it doesn't start in VR, add this to the game's launch options in its Steam properties on the headset:
 `XR_RUNTIME_JSON=/opt/steamvr/steamxr_linuxarm64.json %command%`.
