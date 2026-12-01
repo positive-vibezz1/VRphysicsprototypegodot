@@ -286,3 +286,33 @@ func test_the_building_shuts_out_the_sky() -> void:
 	for at: Vector3 in [Vector3(3, 1, -9), Vector3(9, 4.5, -25), Vector3(6, 8, -18)]:
 		var up := _course.to_global(at)
 		assert_false(space.intersect_ray(PhysicsRayQueryParameters3D.create(up, up + Vector3.UP * 20.0, 1)).is_empty(), "roofed over at %s" % at)
+
+
+func test_where_light_isnt_traced_its_bounce_follows_the_lamps_still_lit() -> void:
+	var probe: ReflectionProbe = _course.get_node("Indoors")
+	_course._traced = false
+	_course._show_bounce()
+	var all_lit := probe.ambient_color.get_luminance()
+	assert_gt(all_lit, _course.DARK.get_luminance() * 3.0, "the walls send some of it back")
+	var lamp: HangingLamp = _course.get_node("Lamp1")
+	var shade := lamp.to_global(lamp.center_of_mass)
+	var from := shade + Vector3(1.5, -1.0, 2.0)
+	Ballistics.pool.fire_bullet(NINE, from, from.direction_to(shade) * 370.0)
+	await wait_physics_frames(6)
+	assert_true(lamp.broken)
+	assert_lt(probe.ambient_color.get_luminance(), all_lit, "less of it with a lamp out")
+	lamp.relight()
+	assert_almost_eq(probe.ambient_color.get_luminance(), all_lit, 0.0001, "and back when it's lit again")
+
+
+func test_where_light_is_traced_the_voxels_cover_the_building_and_the_fake_stays_out_of_it() -> void:
+	var voxels: VoxelGI = _course.get_node("BouncedLight")
+	assert_not_null(voxels.data, "baked by tools/bake_course_light.gd")
+	assert_true(voxels.data.interior, "the sky has no say in here")
+	for corner: Vector3 in [Vector3(0, 0, -6), Vector3(12, 10.5, -30)]:
+		assert_true(AABB(voxels.position - voxels.size * 0.5, voxels.size).has_point(corner), "covers %s" % corner)
+	var probe: ReflectionProbe = _course.get_node("Indoors")
+	_course._traced = true
+	probe.ambient_color = _course.DARK
+	(_course.get_node("Lamp1") as HangingLamp).relight()
+	assert_eq(probe.ambient_color, _course.DARK)

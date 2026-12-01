@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://sandbox/swinger.tscn" id="swinger"]
 [ext_resource type="PackedScene" path="res://sandbox/plate_rack.tscn" id="plate_rack"]
 [ext_resource type="PackedScene" path="res://sandbox/hanging_lamp.tscn" id="lamp"]
+[ext_resource type="VoxelGIData" path="res://sandbox/block_course_light.res" id="light"]
 
 [sub_resource type="ShaderMaterial" id="deck"]
 shader = ExtResource("2")
@@ -406,3 +407,9 @@ interior = true
 enable_shadows = true
 ambient_mode = 2
 ambient_color = Color(0.03, 0.03, 0.04, 1)
+
+[node name="BouncedLight" type="VoxelGI" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.4, -18)
+subdiv = 1
+size = Vector3(12.8, 11, 24.8)
+data = ExtResource("light")

@@ -38,6 +38,7 @@ common/enable_object_picking=false
 
 anti_aliasing/quality/msaa_3d=2
 renderer/rendering_method="mobile"
+renderer/rendering_method.windows="forward_plus"
 rendering_device/driver.windows="vulkan"
 textures/vram_compression/import_etc2_astc=true
 

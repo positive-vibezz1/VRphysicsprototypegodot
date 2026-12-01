@@ -8,7 +8,7 @@ VR-only, single-player **physics sandbox prototype** in Godot. The point is gun 
 - **Language:** GDScript only, statically typed. No C#. Native code (GDExtension) only if profiling proves a hot path needs it, and ask ruby first.
 - **Physics:** Jolt (`physics/3d/physics_engine = "Jolt Physics"`).
 - **XR:** OpenXR core. No vendor-specific APIs without a fallback. Dev runtime is SteamVR with the Steam Frame streamed from the PC, which is the only setup ruby tests on.
-- **Renderer:** Mobile, so standalone builds stay possible. Don't rely on Forward+-only features.
+- **Renderer:** Forward+ on Windows (`renderer/rendering_method.windows`), Mobile everywhere else, so standalone builds stay possible. Anything that needs Forward+ has to have a Mobile fallback, as the shooting course's bounced light does: a `VoxelGI` baked by `tools/bake_course_light.gd` on Forward+, `fake_bounce` on the course's interior probe on Mobile. Check `RenderingServer.get_current_rendering_method()`. Render a scene both ways with `--rendering-method mobile`.
 - **Standalone targets:** Steam Frame as a native Linux ARM64 app (`Steam Frame` export preset, no plugin, installed with SteamOS Devkit Client on runtime Steam Linux Runtime 4.0 ARM64, steps in the README); it defaults to 72 Hz at 1728×1728 per eye. Quest 3 as an Android app (`Quest` export preset with the Godot OpenXR Vendors plugin, which is gitignored and left out of the other presets; setup in the README). Stay within standalone performance budgets now.
 - **Tests:** GUT. **Version control:** git.
 
@@ -29,6 +29,7 @@ Git Bash: `GODOT="/d/godot/Godot_v4.7.2-stable_win64_console.exe"`. PowerShell: 
 | Build the Windows app into `build/windows/`; it needs SteamVR running, like the game | `mkdir -p build/windows && $GODOT --headless --xr-mode off --path . --export-release "Windows" build/windows/physics_shooter.exe` |
 | Build the Quest app into `build/quest/`; keep `GRADLE_OPTS`, or Gradle's daemon holds the command open after it finishes | `mkdir -p build/quest && GRADLE_OPTS="-Dorg.gradle.daemon=false" GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$APPDATA/Godot/keystores/debug.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android $GODOT --headless --xr-mode off --path . --install-android-build-template --export-release "Quest" build/quest/physics_shooter.apk` |
 | Render the range to PNGs to check how it looks and reads (opens a window) | `$GODOT --xr-mode off --resolution 1600x1000 --path . -s res://tools/render_range.gd -- <absolute out dir>` |
+| Bake the shooting course's voxels again after changing its building (opens a window) | `$GODOT --xr-mode off --path . -s res://tools/bake_course_light.gd` |
 | Render the guns to PNGs to check how they look (opens a window) | `$GODOT --xr-mode off --resolution 1600x1000 --path . -s res://tools/render_guns.gd -- <absolute out dir> [open] [zoom=x,y,z,width]` |
 
 Always pass `--xr-mode off` to headless runs: without it Godot starts SteamVR and hangs.

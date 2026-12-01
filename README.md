@@ -56,7 +56,7 @@ The guns are stylized sci-fi models built from CSG in code (see [Tools](#tools))
 | **Language** | GDScript only, statically typed (untyped declarations are errors) |
 | **Physics** | Jolt Physics (built into Godot 4.4+), 90 Hz default, retuned to the headset's refresh rate at startup |
 | **XR** | OpenXR core, no vendor-specific APIs. Action map with native bindings for the Steam Frame controllers, Oculus Touch and the Khronos generic controller |
-| **Renderer** | Mobile (Vulkan), 2× MSAA, ETC2/ASTC texture compression, so a standalone build stays possible |
+| **Renderer** | Forward+ on Windows, for traced bounced light in the shooting course. Mobile everywhere else, so the standalone builds stay possible. 2× MSAA, ETC2/ASTC texture compression |
 | **Audio** | Procedural: modal synthesis and a sound propagation model, no recorded samples |
 | **Tests** | [GUT](https://github.com/bitwes/Gut) 9.7.1, run headless |
 
@@ -425,6 +425,18 @@ The course building is made of `parkour_block` boxes, each just a size and a pla
 `sandbox/hanging_lamp.tscn` is a lamp for anywhere, a rigid body on a pin with a light in it and a `cord_length`.
 Indoors is dark because a `ReflectionProbe` set to interior shuts the sky's ambient light out of its box.
 
+What the lamps' light does after it lands depends on the renderer:
+
+- **On Windows (Forward+)** a `VoxelGI` traces it: the building's walls and floors are baked into voxels, and each
+  frame cones are traced through them from the lamps as they are, so a swinging lamp's bounce swings and a shot out
+  lamp's bounce goes. Godot has no hardware ray tracing, and this is its closest real-time thing to it. After moving
+  or adding a block in the building, bake again: `$GODOT --xr-mode off --path . -s res://tools/bake_course_light.gd`
+- **On the standalone builds (Mobile)** it's faked: the same dim light from all sides, in proportion to how many lamps
+  are still lit (`fake_bounce` on the course).
+
+To run Windows on the Mobile renderer too, start with `--rendering-method mobile`, or delete
+`renderer/rendering_method.windows` from `project.godot`.
+
 ### A prop
 
 Instance or duplicate `sandbox/props/crate.tscn` or `can.tscn`: a `RigidBody3D` on layer 10 with mask 591 (world, player,
@@ -524,6 +536,8 @@ are moved only by forces, impulses and joints; nothing is allocated in per-tick 
   a gun in the left hand one press does both.
 - **Jolt's 47 rad/s spin limit** stays at its default (raising it tears a free gun's slide off), so in bullet time a
   very fast wrist falls behind the controller and then catches up.
+- **Bounced light is only in the shooting course**, and on Windows it leaks a little through walls thinner than its
+  20 cm voxels. Light everywhere else is direct only.
 - **Continuous collision may miss very thin colliders** at rifle speeds.
 - **A pooled casing keeps the size of its first cartridge** for drag and buoyancy, which only shows in water.
 - **Test flake:** the Jolt job-system warning above fails about 1 full test run in 20.

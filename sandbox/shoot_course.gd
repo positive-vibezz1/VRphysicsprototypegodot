@@ -5,8 +5,15 @@ extends Node3D
 ## so bullet time is worth using. It finds its targets among its own children, so adding one to the scene adds it to
 ## the run.
 
+## What's left in the building with every lamp out: next to nothing.
+const DARK := Color(0.03, 0.03, 0.04)
+
 ## Seconds added for each target left standing at the finish.
 @export var miss_penalty := 3.0
+## Light that has already bounced off the walls, with every lamp lit, for a renderer that can't trace it: it comes from
+## all sides alike, and goes down with each lamp shot out. The plaster sends back about half of what lands on it. On
+## the PC renderer the VoxelGI traces the bounces from where each lamp really is, and this isn't used.
+@export var fake_bounce := Color(0.2, 0.165, 0.125)
 ## Where the best run is kept.
 @export var best_path := "user://shoot_course.cfg"
 
@@ -28,6 +35,9 @@ var _shown := -1.0
 @onready var _finish: TrialGate = $Finish
 @onready var _board: Label3D = $Sign
 @onready var _finish_board: Label3D = $FinishBoard
+@onready var _indoors: ReflectionProbe = $Indoors
+## Whether this renderer traces bounced light through the VoxelGI.
+@onready var _traced := RenderingServer.get_current_rendering_method() == "forward_plus"
 
 
 func _ready() -> void:
@@ -38,6 +48,7 @@ func _ready() -> void:
 			total += 1
 		elif node is HangingLamp:
 			_lamps.append(node)
+			(node as HangingLamp).lit_changed.connect(_show_bounce)
 		elif node is Target:
 			(node as Target).hit.connect(_on_target_hit.bind(node))
 			total += 1
@@ -47,6 +58,7 @@ func _ready() -> void:
 	var config := ConfigFile.new()
 	config.load(best_path)
 	best = config.get_value("best", "score", 0.0)
+	_show_bounce()
 	_start.set_state(TrialGate.State.NEXT)
 	_show("BLOCK COURSE\nwalk through START, drop every target, reach FINISH\n%d targets, +%.0f s for each one left%s" % [total, miss_penalty, _best_line()])
 
@@ -114,6 +126,15 @@ func _on_target_done(target: Node) -> void:
 func _on_bullet_fired() -> void:
 	if running:
 		shots += 1
+
+
+func _show_bounce() -> void:
+	if _traced:
+		return
+	var lit := 0
+	for lamp: HangingLamp in _lamps:
+		lit += int(not lamp.broken)
+	_indoors.ambient_color = DARK + fake_bounce * (float(lit) / maxi(_lamps.size(), 1))
 
 
 func _best_line() -> String:

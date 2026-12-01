@@ -7,6 +7,9 @@ extends RigidBody3D
 ## From the pin down to the shade, in m.
 @export var cord_length := 0.7
 
+## The bulb broke or was lit again.
+signal lit_changed
+
 var broken := false
 
 @onready var _light: OmniLight3D = $Light
@@ -31,6 +34,7 @@ func relight() -> void:
 	broken = false
 	_light.visible = true
 	_bulb.visible = true
+	lit_changed.emit()
 
 
 func _on_bullet_hit(collider: Object, _energy: float) -> void:
@@ -38,4 +42,5 @@ func _on_bullet_hit(collider: Object, _energy: float) -> void:
 		broken = true
 		_light.visible = false
 		_bulb.visible = false
+		lit_changed.emit()
 		DebugLog.event("hit", "%s shot out" % name)
