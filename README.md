@@ -20,6 +20,7 @@ Steam Frame streamed from a Windows PC through SteamVR.
 - [Install on Steam Frame](#install-on-steam-frame)
 - [Install on Quest 3](#install-on-quest-3)
 - [Controls](#controls)
+- [Adding things](#adding-things)
 - [Debug log and session logs](#debug-log-and-session-logs)
 - [Tests](#tests)
 - [Tools](#tools)
@@ -37,11 +38,11 @@ The main scene is the test range, `sandbox/range.tscn`.
 |---|---|
 | **Pistol** | 9×19 mm, short recoil, 114 mm barrel, 17-round magazine, semi-auto. Hammer-fired. |
 | **AR** | 5.56×45 mm, direct-impingement gas system, 368 mm barrel, 30-round magazine. Semi, 3-round burst, full auto and safe. Two-handed, with a stock that braces on your shoulder. |
-| **Targets** | Steel plates at 5, 10, 25 and 50 m, a damageable dummy, a paper board, and crates and cans to knock around. |
+| **Targets** | Steel plates at 5, 10, 25 and 50 m that flash when hit, a spinner a rifle takes over the top, a swinging plate, a plate rack that resets itself, a skip shot off an angled plate into a gong, a plate behind 2 m of water, a damageable dummy, a paper target, and crates and cans to knock around. |
 | **Shot readout** | A panel on the table shows the last shot's muzzle velocity, peak chamber pressure, time in the bore, recoil impulse and firing-pin energy, or why it misfired. |
 | **Media boxes** | A box of water and a box of thin air, to hear and feel what they do to sound, drag and buoyancy. |
 | **Movement** | A parkour course and a block course, plus an 11-section timed movement trial west of the range (sprint, slalom, steps, jumps, swing jump, ladder and bars, rock wall, grapple swing, grapple haul, drop, wade). |
-| **Gear on your body** | Holsters at both hips and behind both shoulders, and a magazine pouch at the belt buckle. |
+| **Gear on your body** | Holsters at both hips and behind both shoulders that hand the gun to a hand squeezed over them, and a magazine pouch at the belt buckle. |
 | **Bullet time** | Slows the world to 10% on a rechargeable meter. |
 
 The guns are stylized sci-fi models built from CSG in code (see [Tools](#tools)).
@@ -108,8 +109,12 @@ Bullets and casings are pooled `RigidBody3D`s (32 bullets, 48 casings, 64 bullet
 with real mass and continuous collision detection, since a rifle bullet covers about 10 m per tick. A bullet does its
 own quadratic drag for whatever it flew through since the last tick. On a hit, Jolt hands its momentum to the target,
 and the kinetic energy the contact took out of it becomes damage (`Ballistics.bullet_hit` → `Dummy`), so distance,
-cartridge and glancing angle all matter. The dummy stands on sprung joints, so it falls over and gets back up through
-physics.
+cartridge and glancing angle all matter. A bullet that comes out of a contact with 70% of its speed only grazed what it
+hit, at about 15° or less, and flies on, so shots skip off the floor and off angled steel. The dummy stands on sprung
+joints, so it falls over and gets back up through physics.
+
+Spent cases and live rounds thrown out by racking bounce off the world, targets, hands, guns, magazines and each other,
+and lie where they land until the pool needs them again. A dropped magazine lands on other magazines and brass too.
 
 ### Physics hands
 
@@ -149,8 +154,10 @@ space around your head), no teleport or snap turn.
 
 Nothing tracks the torso, so body spots follow the head's yaw lazily, within a neck's twist. Let go of a gun's grip at
 either hip or behind either shoulder and it holsters (frozen and carried with you until you grab it again). Squeeze an
-empty hand at the belt buckle to draw a full magazine that fits the gun in your other hand. Drawn magazines are pooled
-per cartridge, so the body count stays bounded. Spots exist on both sides, so the setup works left- or right-handed.
+empty hand anywhere within 20 cm of a holster and the gun in it snaps into that hand, with a tick in the controller as
+the hand gets there, since a grip at the hip or behind the shoulder can't be seen. Squeeze an empty hand at the belt
+buckle to draw a full magazine for the gun in your other hand: each gun's `MagWell` names the magazine that fits it.
+Drawn magazines are pooled per kind, so the body count stays bounded. Spots exist on both sides, so the setup works left- or right-handed.
 
 ### Air, water and drag
 
@@ -178,6 +185,8 @@ All sound is generated from the physics event that caused it.
   the media, transmission across boundaries by acoustic impedance, through walls by the mass law or around them by
   Maekawa's barrier chart, and mirror-image echoes for loud sounds. One ray per tick around the listener sets the
   reverb from Eyring's reverberation time.
+- **Mechanism** (`Ballistics.play_click`): a magazine catch, a selector detent, a bolt release and a hammer falling on
+  an empty chamber are small steel parts ringing the whole gun, with the part's energy and mass, like any other hit.
 - **Voices** (`Sounds`): 16 pooled voices, and the quietest gives way when they run out.
 
 ### Bullet time
@@ -331,7 +340,7 @@ The controls for the controller you're holding are shown on the table at the ran
 | Fire | Trigger on a held gun |
 | Rack | Free hand on the slide or charging handle |
 | Draw a magazine | Gun in one hand, grip the other at your belt buckle |
-| Holster | Let go of a gun at either hip or behind either shoulder |
+| Holster, draw | Let go of a gun at either hip or behind either shoulder; grip over it to draw |
 | Mantle | Jump while gripping a ledge |
 | Grapple | Trigger on an empty hand when the dot shows, pull your arm back to haul |
 
@@ -363,6 +372,66 @@ The controls for the controller you're holding are shown on the table at the ran
 Bindings live in `openxr_action_map.tres`, one per interaction profile. A new action needs a binding in each profile
 and a line in the controls text in `sandbox/range.gd`.
 
+## Adding things
+
+Most things find each other, so adding one is a scene and a line in the range, not code.
+
+### A gun
+
+1. **Copy a gun folder** to `weapons/<name>/`: `weapons/pistol/` for a hammer-fired short recoil gun, `weapons/ar/` for a
+   gas gun with a charging handle. `Gun` looks its parts up by name, so keep these:
+
+   | Node | What it is |
+   |---|---|
+   | `Frame` | `RigidBody3D` on layer 4, with the collision shapes |
+   | `Bolt` | `RigidBody3D` on layer 5: the slide or bolt carrier |
+   | `Rail` | `SliderJoint3D` from `Frame` to `Bolt`, at the bolt's rest position |
+   | `FireControl` | trigger, sear, hammer and pin (`weapons/parts/fire_control.gd`) |
+   | `Frame/MagWell` | where the magazine seats, with its `Mouth` shape below it |
+   | `Frame/Muzzle/Flash`, `Bolt/EjectionPort` | where the bullet and the cases leave |
+   | `Frame/Grip` | the firing grip, a `GrabPoint` |
+   | `ChargingHandle`, `HandleRail` | optional, as on the AR |
+
+   Any other `GrabPoint` on the frame, bolt or handle becomes a spot for the second hand: `SUPPORT` to steady the gun,
+   `PIN` to rack a part.
+2. **Set the numbers in the inspector.** Everything tunable is an export with a comment on where its value comes from:
+   barrel length, bolt travel, recoil spring, ejection and feed points on the root, pull weight, mainspring and fire
+   modes on `FireControl`, and a `GasPortSpec` on the root for a gas gun. Use real ones. Masses are the bodies' own.
+3. **Cartridge:** pick a `CartridgeSpec` in `weapons/parts/`, or duplicate one for a new caliber. Run the tests after:
+   `test_gas_sim.gd` shows how to hold a new one to published velocity and pressure.
+4. **Magazine:** duplicate `weapons/parts/magazine_9mm.tscn`, set its cartridge, capacity, empty mass and shape, and set
+   it as `magazine_scene` on the gun's `MagWell`. That one export is what makes it fit the gun and come out of the belt
+   pouch for it. Its origin is the top of the magazine.
+5. **Models:** add `_bake` lines for the new parts in `tools/build_gun_models.gd` and run it, or use any mesh.
+6. **Put it in `sandbox/range.tscn`.** The shot readout, hands, holsters, pouch, sound and drag need nothing more.
+   `tests/test_gun_contract.gd` finds every gun scene under `weapons/` and checks that it has its parts, takes its
+   magazine, fires, cycles and locks back on empty. Add it to `SCENES` in `tools/render_guns.gd` to render it.
+
+### A target
+
+Put `sandbox/target.gd` (`Target`) on a `RigidBody3D` on layer 10 whose mask includes the bullet layer (7). It counts
+hits, emits `hit(energy)` and lights up its `flash_mesh`. Add an `ImpactSound` child so it rings. From there:
+
+- **Hang it or stand it** with a joint to a `StaticBody3D`, as `steel_target.tscn`, `spinner.tscn` and `plate_rack.tscn`
+  do. Hinge limits are the stops, and a hinge motor is a reset.
+- **Drive it** with forces from `_physics_process`, as `swinger.gd` does.
+- **Give it health** by turning the energy into damage, as `dummy.gd` does.
+
+### A prop
+
+Instance or duplicate `sandbox/props/crate.tscn` or `can.tscn`: a `RigidBody3D` on layer 10 with mask 591 (world, player,
+hand, gun frame, bullet, target), a real mass, and an `ImpactSound` child that says what it's made of. Drag and buoyancy
+come from its collision shapes.
+
+### World, media and sound
+
+| To add | Do this |
+|---|---|
+| A wall, floor or block | `StaticBody3D` on layer 1, with `metadata/surface` set to a `Sounds.Surface` (none is concrete). Add layer 11 to make it climbable and 12 to let the grapple catch it |
+| Water, thin air or any other medium | A `MediumVolume` box with a `Medium` resource (`audio/*_medium.tres`) |
+| A material that sounds different | A `SurfaceSound` resource in `audio/`, a name in `Sounds.Surface` and its path in `Sounds.SURFACE_PATHS` |
+| A button | An action in `openxr_action_map.tres` with a binding in each profile, and a line in the controls text in `sandbox/range.gd` |
+
 ## Debug log and session logs
 
 `sandbox/debug_log.gd`, `sandbox/console_file.gd`
@@ -382,8 +451,9 @@ since startup, and lines printed in bullet time show the time scale.
 ## Tests
 
 GUT tests live in `tests/` (`test_<thing>.gd`) and cover the physics: gas sim against published cartridge data, momentum
-conservation, primer threshold, the gun cycle and fire control, drag and buoyancy, acoustics and sound, hands, holsters
-and mag pouch, player movement, bullet time, the dummy, and the range and time trial scenes.
+conservation, primer threshold, the gun cycle and fire control, ricochets, drag and buoyancy, acoustics and sound, hands,
+holsters and mag pouch, player movement, bullet time, the dummy and the other targets, and the range and time trial
+scenes. `test_gun_contract.gd` runs on every gun scene it finds under `weapons/`, so a new gun is covered as it's added.
 
 ```sh
 $GODOT --headless --xr-mode off --fixed-fps 90 --max-fps 900 --path . -s res://addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit
@@ -397,12 +467,14 @@ handling also needs a headset test.
 
 ## Tools
 
-Scripts in `tools/` aren't used by the game. Both need a window, so run them without `--headless`.
+Scripts in `tools/` aren't used by the game. They need a window, so run them without `--headless`.
 
 | Task | Command |
 |---|---|
 | Rebuild the gun models after editing `tools/build_gun_models.gd` | `$GODOT --xr-mode off --path . -s res://tools/build_gun_models.gd` |
 | Render the guns to a PNG contact sheet | `$GODOT --xr-mode off --resolution 1600x1000 --path . -s res://tools/render_guns.gd -- <absolute out dir> [open] [zoom=x,y,z,width]` |
+
+| Render the range to PNGs, from the table and from above | `$GODOT --xr-mode off --resolution 1600x1000 --path . -s res://tools/render_range.gd -- <absolute out dir>` |
 
 `build_gun_models.gd` builds each gun from CSG solids and bakes one mesh per moving part to `.res` files. `open` in the
 render tool shows the actions pulled back; `zoom=` sets the close-up.
@@ -419,10 +491,10 @@ weapons/
   ar/            AR scene and baked models
 ballistics/      gas sim, bullets, casings, pools, fluid drag
 audio/           surface sounds, impact and gunshot sound, voice pool, media, acoustics
-sandbox/         test range (main scene), parkour and block courses, time trial, dummy,
-                 debug log
+sandbox/         test range (main scene), targets (Target, steel, spinner, swinger, plate rack,
+                 gong, dummy), props/, parkour and block courses, time trial, debug log
 tests/           GUT tests
-tools/           gun model builder and render tool
+tools/           gun model builder and render tools
 addons/gut/      GUT test framework
 openxr_action_map.tres   controller bindings
 CLAUDE.md        engineering rules and conventions for this project
