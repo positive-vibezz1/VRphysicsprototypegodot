@@ -5,9 +5,11 @@
 [ext_resource type="PackedScene" path="res://sandbox/dummy.tscn" id="3"]
 [ext_resource type="Script" path="res://sandbox/shoot_course.gd" id="course"]
 [ext_resource type="Script" path="res://sandbox/trial_gate.gd" id="gate"]
+[ext_resource type="Script" path="res://sandbox/parkour_pipe.gd" id="pipe"]
 [ext_resource type="PackedScene" path="res://sandbox/steel_target.tscn" id="steel"]
 [ext_resource type="PackedScene" path="res://sandbox/swinger.tscn" id="swinger"]
 [ext_resource type="PackedScene" path="res://sandbox/plate_rack.tscn" id="plate_rack"]
+[ext_resource type="PackedScene" path="res://sandbox/hanging_lamp.tscn" id="lamp"]
 
 [sub_resource type="ShaderMaterial" id="deck"]
 shader = ExtResource("2")
@@ -21,6 +23,10 @@ shader_parameter/color = Color(0.8, 0.5, 0.2, 1)
 shader = ExtResource("2")
 shader_parameter/color = Color(0.62, 0.58, 0.5, 1)
 
+[sub_resource type="ShaderMaterial" id="roof"]
+shader = ExtResource("2")
+shader_parameter/color = Color(0.3, 0.3, 0.33, 1)
+
 [sub_resource type="StandardMaterial3D" id="lip"]
 albedo_color = Color(0.85, 0.22, 0.14, 1)
 metallic = 0.3
@@ -30,128 +36,373 @@ roughness = 0.5
 script = ExtResource("course")
 
 [node name="Sign" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.6, -5.3)
 billboard = 1
-pixel_size = 0.004
+pixel_size = 0.006
 text = "BLOCK COURSE"
 font_size = 48
 outline_size = 8
 
-[node name="CoverA" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.55, -3)
+[node name="Start" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.25, -2.5)
+script = ExtResource("gate")
+size = Vector3(8, 2.5, 0.6)
+title = "START"
+color = Color(0.3, 1, 0.4, 1)
+
+[node name="WallWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 5.25, -18)
 script = ExtResource("1")
-size = Vector3(2.6, 1.1, 0.4)
+size = Vector3(0.3, 10.5, 24.6)
 material = SubResource("wall")
 
-[node name="CoverB" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.55, -6.5)
+[node name="WallEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.15, 5.25, -18)
 script = ExtResource("1")
-size = Vector3(2.6, 1.1, 0.4)
+size = Vector3(0.3, 10.5, 24.6)
 material = SubResource("wall")
 
-[node name="Dummy1" parent="." instance=ExtResource("3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -9.5)
+[node name="WallSouthLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 5.25, -5.85)
+script = ExtResource("1")
+size = Vector3(5, 10.5, 0.3)
+material = SubResource("wall")
 
-[node name="Dummy2" parent="." instance=ExtResource("3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -11)
+[node name="WallSouthRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 5.25, -5.85)
+script = ExtResource("1")
+size = Vector3(5, 10.5, 0.3)
+material = SubResource("wall")
+
+[node name="WallSouthTop" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.45, -5.85)
+script = ExtResource("1")
+size = Vector3(2, 8.1, 0.3)
+material = SubResource("wall")
+
+[node name="WallNorthLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 5.25, -30.15)
+script = ExtResource("1")
+size = Vector3(5, 10.5, 0.3)
+material = SubResource("wall")
+
+[node name="WallNorthRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 5.25, -30.15)
+script = ExtResource("1")
+size = Vector3(5, 10.5, 0.3)
+material = SubResource("wall")
+
+[node name="WallNorthBottom" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.5, -30.15)
+script = ExtResource("1")
+size = Vector3(2, 7, 0.3)
+material = SubResource("wall")
+
+[node name="WallNorthTop" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 9.95, -30.15)
+script = ExtResource("1")
+size = Vector3(2, 1.1, 0.3)
+material = SubResource("wall")
+
+[node name="Roof" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 10.65, -18)
+script = ExtResource("1")
+size = Vector3(12.6, 0.3, 24.6)
+material = SubResource("roof")
+
+[node name="WallA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 1.6, -12)
+script = ExtResource("1")
+size = Vector3(8.5, 3.2, 0.3)
+material = SubResource("wall")
+
+[node name="WallB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 1.6, -18)
+script = ExtResource("1")
+size = Vector3(8.5, 3.2, 0.3)
+material = SubResource("wall")
+
+[node name="WallC" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 1.6, -24)
+script = ExtResource("1")
+size = Vector3(8.5, 3.2, 0.3)
+material = SubResource("wall")
+
+[node name="Crate1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 0.55, -9)
+script = ExtResource("1")
+size = Vector3(1.4, 1.1, 0.8)
+material = SubResource("deck")
+
+[node name="Crate2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 0.55, -22.2)
+script = ExtResource("1")
+size = Vector3(1.4, 1.1, 0.8)
+material = SubResource("deck")
 
 [node name="Ramp" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.919145, -0.393919, 0, 0.393919, 0.919145, 0, 0.566171, -13.828784)
+transform = Transform3D(0.90618, 0.42289, 0, -0.42289, 0.90618, 0, 0, 0, 1, 6.68657, 1.61407, -28.7)
 script = ExtResource("1")
-size = Vector3(3, 0.4, 3.807887)
+size = Vector3(8.27647, 0.3, 2.4)
 material = SubResource("ramp")
 
-[node name="Deck" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -18)
+[node name="Floor2Landing" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.35, -28.75)
 script = ExtResource("1")
-size = Vector3(4, 1.5, 5)
+size = Vector3(3, 0.3, 2.5)
 material = SubResource("deck")
 
-[node name="Dummy3" parent="." instance=ExtResource("3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.5, -19.8)
-
-[node name="Dummy4" parent="." instance=ExtResource("3")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.5, 0, -22)
-
-[node name="GapDeck" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -24)
+[node name="Floor2North" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.35, -24.75)
 script = ExtResource("1")
-size = Vector3(3, 1.2, 4)
+size = Vector3(12, 0.3, 5.5)
 material = SubResource("deck")
 
-[node name="AlleyLeft" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.3, -30)
+[node name="Floor2South" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.35, -13.2)
 script = ExtResource("1")
-size = Vector3(0.4, 2.6, 8)
+size = Vector3(12, 0.3, 14.4)
+material = SubResource("deck")
+
+[node name="VaultWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.05, -14)
+script = ExtResource("1")
+size = Vector3(12, 1.1, 0.4)
 material = SubResource("wall")
 
-[node name="AlleyRight" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.3, -28.5)
+[node name="VaultLip" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.63, -14.18)
 script = ExtResource("1")
-size = Vector3(0.4, 2.6, 5)
-material = SubResource("wall")
-
-[node name="AlleyEnd" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.3, -34.2)
-script = ExtResource("1")
-size = Vector3(8.8, 2.6, 0.4)
-material = SubResource("wall")
-
-[node name="Dummy5" parent="." instance=ExtResource("3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -33.2)
-
-[node name="Dummy6" parent="." instance=ExtResource("3")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -29.5)
-
-[node name="ClimbWall" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, -32)
-script = ExtResource("1")
-size = Vector3(4, 2, 4)
-material = SubResource("wall")
-
-[node name="ClimbLip" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.02, 2.03, -32)
-script = ExtResource("1")
-size = Vector3(0.1, 0.06, 4)
+size = Vector3(12, 0.06, 0.1)
 material = SubResource("lip")
 metadata/surface = 7
 climbable = true
 
-[node name="Dummy7" parent="." instance=ExtResource("3")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 2, -31)
+[node name="LadderPier" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 5.1, -7.05)
+script = ExtResource("1")
+size = Vector3(1.5, 3.2, 1.5)
+material = SubResource("wall")
 
-[node name="Start" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -1.2)
-script = ExtResource("gate")
-size = Vector3(5.5, 2.5, 0.6)
-title = "START"
-color = Color(0.3, 1, 0.4, 1)
+[node name="LadderRailR" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.4, 5.15, -6.77)
+script = ExtResource("pipe")
+length = 3.3
+radius = 0.025
+material = SubResource("lip")
+
+[node name="LadderRailL" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.4, 5.15, -7.33)
+script = ExtResource("pipe")
+length = 3.3
+radius = 0.025
+material = SubResource("lip")
+
+[node name="Rung1" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 1.4, 3.88, -7.05)
+script = ExtResource("pipe")
+length = 0.56
+radius = 0.02
+material = SubResource("lip")
+
+[node name="Rung2" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 1.4, 4.245, -7.05)
+script = ExtResource("pipe")
+length = 0.56
+radius = 0.02
+material = SubResource("lip")
+
+[node name="Rung3" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 1.4, 4.61, -7.05)
+script = ExtResource("pipe")
+length = 0.56
+radius = 0.02
+material = SubResource("lip")
+
+[node name="Rung4" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 1.4, 4.975, -7.05)
+script = ExtResource("pipe")
+length = 0.56
+radius = 0.02
+material = SubResource("lip")
+
+[node name="Rung5" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 1.4, 5.34, -7.05)
+script = ExtResource("pipe")
+length = 0.56
+radius = 0.02
+material = SubResource("lip")
+
+[node name="Rung6" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 1.4, 5.705, -7.05)
+script = ExtResource("pipe")
+length = 0.56
+radius = 0.02
+material = SubResource("lip")
+
+[node name="Rung7" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 1.4, 6.07, -7.05)
+script = ExtResource("pipe")
+length = 0.56
+radius = 0.02
+material = SubResource("lip")
+
+[node name="Rung8" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 1.4, 6.435, -7.05)
+script = ExtResource("pipe")
+length = 0.56
+radius = 0.02
+material = SubResource("lip")
+
+[node name="Rung9" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 1.4, 6.8, -7.05)
+script = ExtResource("pipe")
+length = 0.56
+radius = 0.02
+material = SubResource("lip")
+
+[node name="Floor3South" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 6.85, -9)
+script = ExtResource("1")
+size = Vector3(10.5, 0.3, 6)
+material = SubResource("deck")
+
+[node name="Floor3SouthWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 6.85, -9.9)
+script = ExtResource("1")
+size = Vector3(1.5, 0.3, 4.2)
+material = SubResource("deck")
+
+[node name="CatwalkSouth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.85, -14.8)
+script = ExtResource("1")
+size = Vector3(1, 0.3, 5.6)
+material = SubResource("ramp")
+
+[node name="CatwalkNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.85, -22)
+script = ExtResource("1")
+size = Vector3(1, 0.3, 6)
+material = SubResource("ramp")
+
+[node name="LedgeWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 6.85, -18.5)
+script = ExtResource("1")
+size = Vector3(2, 0.3, 2)
+material = SubResource("deck")
+
+[node name="LedgeEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 6.85, -18.5)
+script = ExtResource("1")
+size = Vector3(2, 0.3, 2)
+material = SubResource("deck")
+
+[node name="Floor3North" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.85, -27.5)
+script = ExtResource("1")
+size = Vector3(12, 0.3, 5)
+material = SubResource("deck")
+
+[node name="Balcony" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.85, -31.65)
+script = ExtResource("1")
+size = Vector3(4, 0.3, 2.7)
+material = SubResource("deck")
 
 [node name="Finish" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 3.25, -32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 8.25, -31.8)
 script = ExtResource("gate")
-size = Vector3(2.4, 2.5, 3.6)
+size = Vector3(3.6, 2.5, 2)
 title = "FINISH"
 color = Color(1, 0.4, 0.3, 1)
 
 [node name="FinishBoard" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 5.6, -33.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 10.1, -31.8)
 billboard = 1
 pixel_size = 0.004
+text = ""
 font_size = 48
 outline_size = 8
 
-[node name="SteelA" parent="." instance=ExtResource("steel")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -7.5)
+[node name="Dummy1" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -9.5)
 
-[node name="Swinger" parent="." instance=ExtResource("swinger")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -16)
+[node name="Dummy2" parent="." instance=ExtResource("3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2, 0, -15.5)
+
+[node name="SteelA" parent="." instance=ExtResource("steel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -17.3)
+
+[node name="Dummy3" parent="." instance=ExtResource("3")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, -21.5)
 
 [node name="PlateRack" parent="." instance=ExtResource("plate_rack")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.5, 0, -17.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -23.2)
+
+[node name="Dummy4" parent="." instance=ExtResource("3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 3.5, -25)
+
+[node name="Dummy5" parent="." instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9, 3.5, -18.5)
+
+[node name="Dummy6" parent="." instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.5, 3.5, -11.5)
+
+[node name="Swinger" parent="." instance=ExtResource("swinger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.5, -10)
 
 [node name="SteelB" parent="." instance=ExtResource("steel")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -26.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.5, 3.5, -6.8)
+
+[node name="Dummy7" parent="." instance=ExtResource("3")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.5, 7, -8.5)
+
+[node name="Dummy8" parent="." instance=ExtResource("3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1, 7, -18.5)
 
 [node name="SteelC" parent="." instance=ExtResource("steel")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, -33.6)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11, 7, -18.5)
+
+[node name="Dummy9" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 7, -28)
+
+[node name="Lamp1" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.15, -9)
+cord_length = 0.7
+
+[node name="Lamp2" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.15, -15)
+cord_length = 0.7
+
+[node name="Lamp3" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.15, -21)
+cord_length = 0.7
+
+[node name="Lamp4" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.65, -26)
+cord_length = 0.7
+
+[node name="Lamp5" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.65, -10)
+cord_length = 0.7
+
+[node name="Lamp6" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 10.45, -18.5)
+cord_length = 2.2
+
+[node name="Lamp7" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 10.45, -16)
+cord_length = 2.2
+
+[node name="Lamp8" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 10.45, -27.5)
+cord_length = 1
+
+[node name="Indoors" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.4, -18)
+size = Vector3(12.6, 10.8, 24.6)
+box_projection = true
+interior = true
+enable_shadows = true
+ambient_mode = 2
+ambient_color = Color(0.03, 0.03, 0.04, 1)

@@ -41,7 +41,7 @@ The main scene is the test range, `sandbox/range.tscn`.
 | **Targets** | Steel plates at 5, 10, 25 and 50 m that flash when hit and swing when pushed by a hand or a gun, a spinner a rifle takes over the top, a swinging plate, a plate rack that resets itself, a skip shot off an angled plate into a gong, a plate behind 2 m of water, a damageable dummy, a paper target, and crates and cans to knock around. |
 | **Shot readout** | A panel on the table shows the last shot's muzzle velocity, peak chamber pressure, time in the bore, recoil impulse and firing-pin energy, or why it misfired. |
 | **Media boxes** | A box of water and a box of thin air, to hear and feel what they do to sound, drag and buoyancy. |
-| **Shooting course** | The block course east of the table is a timed run: walk through START, put down 7 dummies, 3 plates, a swinger and a plate rack from behind cover, off a ramp, across a gap and down an alley, and climb to FINISH. Each target left standing adds 3 s, and the best score is kept. |
+| **Shooting course** | The building east of the table is a timed run over three floors, dark inside but for hanging lamps that swing, throw moving shadows and can be shot out. Walk through START, wind through the ground floor, go up a ramp, jump a gap in the floor, vault a wall, climb a ladder and cross a broken catwalk to FINISH on the balcony. On the way there are 9 dummies, 3 plates, a swinger and a plate rack: each one left standing adds 3 s, and the best score is kept. |
 | **Movement** | A parkour course, plus an 11-section timed movement trial west of the range (sprint, slalom, steps, jumps, swing jump, ladder and bars, rock wall, grapple swing, grapple haul, drop, wade). |
 | **Gear on your body** | Holsters at both hips and behind both shoulders that hand the gun to a hand squeezed over them, and a magazine pouch at the belt buckle. |
 | **Bullet time** | Slows the world to 10% on a rechargeable meter. |
@@ -421,6 +421,10 @@ hits, emits `hit(energy)` and lights up its `flash_mesh`. Add an `ImpactSound` c
 To put one in the shooting course, add it to `sandbox/block_course.tscn`: the run counts every `Target` and `Dummy`
 under it.
 
+The course building is made of `parkour_block` boxes, each just a size and a place, so a room is a few more of them.
+`sandbox/hanging_lamp.tscn` is a lamp for anywhere, a rigid body on a pin with a light in it and a `cord_length`.
+Indoors is dark because a `ReflectionProbe` set to interior shuts the sky's ambient light out of its box.
+
 ### A prop
 
 Instance or duplicate `sandbox/props/crate.tscn` or `can.tscn`: a `RigidBody3D` on layer 10 with mask 591 (world, player,
@@ -496,7 +500,8 @@ weapons/
 ballistics/      gas sim, bullets, casings, pools, fluid drag
 audio/           surface sounds, impact and gunshot sound, voice pool, media, acoustics
 sandbox/         test range (main scene), targets (Target, steel, spinner, swinger, plate rack,
-                 gong, dummy), props/, parkour and block courses, time trial, debug log
+                 gong, dummy), props/, the indoor shooting course (block_course, shoot_course,
+                 hanging_lamp), parkour course, time trial, debug log
 tests/           GUT tests
 tools/           gun model builder and render tools
 addons/gut/      GUT test framework

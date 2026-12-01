@@ -1,6 +1,6 @@
 extends Node3D
-## A timed run through the block course: walk through the start gate, put down everything on the way and get to the
-## finish on top of the last wall. Dummies have to go down, and steel only has to be hit. Each target left standing
+## A timed run through the block course: walk through the start gate, put down everything on the way up through the
+## building and get to the finish on its top floor. Dummies have to go down, and steel only has to be hit. Each target left standing
 ## adds a penalty to the time, so running past them isn't the fast way. The time is world time, as in the time trial,
 ## so bullet time is worth using. It finds its targets among its own children, so adding one to the scene adds it to
 ## the run.
@@ -20,6 +20,7 @@ var score := 0.0
 var best := 0.0
 
 var _dummies: Array[Dummy] = []
+var _lamps: Array[HangingLamp] = []
 var _done: Dictionary[Node, bool] = {}
 var _shown := -1.0
 
@@ -35,6 +36,8 @@ func _ready() -> void:
 			_dummies.append(node)
 			(node as Dummy).downed.connect(_on_target_done.bind(node))
 			total += 1
+		elif node is HangingLamp:
+			_lamps.append(node)
 		elif node is Target:
 			(node as Target).hit.connect(_on_target_hit.bind(node))
 			total += 1
@@ -68,6 +71,8 @@ func _on_start_entered(_body: Node3D) -> void:
 	for dummy: Dummy in _dummies:
 		dummy.recovers = false
 		dummy.reset()
+	for lamp: HangingLamp in _lamps:
+		lamp.relight()
 	_start.set_state(TrialGate.State.PASSED)
 	_finish.set_state(TrialGate.State.NEXT)
 	DebugLog.event("trial", "block course run started, %d targets" % total)

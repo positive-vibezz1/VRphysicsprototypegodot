@@ -8,6 +8,10 @@ const VIEWS: Array[Array] = [
 	["range_left", Vector3(0, 1.6, -1.5), Vector3(-6, 1.0, -16), 50.0],
 	["range_right", Vector3(0, 1.6, -1.5), Vector3(5, 1.0, -14), 50.0],
 	["range_overview", Vector3(0, 14, 8), Vector3(0, 0, -14), 60.0],
+	["course_outside", Vector3(8, 5, 6), Vector3(18, 4, -12), 70.0],
+	["course_ground_floor", Vector3(18, 1.6, -4.5), Vector3(16, 1.2, -9), 80.0],
+	["course_second_floor", Vector3(18, 5.1, -24.5), Vector3(18, 4.6, -10), 80.0],
+	["course_top_floor", Vector3(18, 8.6, -5), Vector3(18, 7.6, -22), 80.0],
 ]
 ## Long enough for everything to settle onto its tables and stops.
 const SETTLE_FRAMES := 90

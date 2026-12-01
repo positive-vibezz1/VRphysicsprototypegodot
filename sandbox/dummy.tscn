@@ -142,7 +142,6 @@ angular_spring_z/damping = 0.6
 [node name="Readout" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.93, 0)
 billboard = 1
-no_depth_test = true
 pixel_size = 0.003
 font_size = 48
 outline_size = 8
