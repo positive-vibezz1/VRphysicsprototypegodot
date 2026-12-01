@@ -154,6 +154,36 @@ func test_bullet_reports_the_energy_the_contact_took_out_of_it() -> void:
 	assert_between(hit[1] as float, energy * 0.95, energy)
 
 
+## Fires a 9 mm at a wall from this many degrees off its face. Returns the bullet and how many hits got reported.
+func _graze(at: Vector3, degrees: float) -> Array:
+	_wall(at, 0.1)
+	watch_signals(Ballistics.pool)
+	var angle := deg_to_rad(degrees)
+	var along := Vector3(cos(angle), 0, -sin(angle))
+	var bullet := Ballistics.pool.fire_bullet(NINE, at + Vector3(0, 0, 0.05) - along, along * 360.0)
+	await wait_physics_frames(4)
+	return [bullet, get_signal_emit_count(Ballistics.pool, "bullet_hit")]
+
+
+func test_a_grazing_bullet_skips_off_and_flies_on() -> void:
+	var grazed: Array = await _graze(Vector3(0, 90, -5), 8.0)
+	var bullet: Bullet = grazed[0]
+	assert_eq(bullet.process_mode, Node.PROCESS_MODE_INHERIT, "still flying")
+	assert_gt(bullet.linear_velocity.x, 360.0 * Bullet.RICOCHET_SHARE)
+	assert_gt(bullet.linear_velocity.z, -1.0, "no longer going into the wall")
+	assert_gt(bullet.global_position.x, 0.5, "past where it touched")
+	assert_eq(grazed[1], 1, "one hit, however long it slid")
+	assert_gt(bullet.global_basis.z.dot(-bullet.linear_velocity.normalized()), 0.999, "the streak points back the way it came")
+	var hit: Array = get_signal_parameters(Ballistics.pool, "bullet_hit")
+	assert_lt(hit[1] as float, 0.5 * 0.5 * NINE.bullet_mass * 360.0 * 360.0, "and it only left part of its energy")
+
+
+func test_a_steeper_hit_stops_the_bullet() -> void:
+	var stopped: Array = await _graze(Vector3(0, 95, -5), 40.0)
+	assert_eq((stopped[0] as Bullet).process_mode, Node.PROCESS_MODE_DISABLED)
+	assert_eq(stopped[1], 1)
+
+
 func test_casing_pool_gives_real_mass_and_keeps_going_round() -> void:
 	var first := Ballistics.pool.eject_casing(NINE, Vector3(0, 80, 0), Basis.IDENTITY, Vector3(1, 0, 0), Vector3.ZERO, false)
 	assert_almost_eq(first.mass, NINE.casing_mass, 1.0e-6)

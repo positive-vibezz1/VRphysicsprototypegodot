@@ -217,6 +217,27 @@ func test_hands_stay_on_the_controller_in_real_time() -> void:
 	assert_lt(worst, 0.03, "lags a 1 m/s move by under 3 cm, as it does at normal speed")
 
 
+## Poses arrive once a rendered frame, and frames don't line up with ticks: now and then a tick sees no new pose and the
+## next one sees two frames of motion.
+func test_a_fast_hand_stays_on_through_ticks_that_miss_a_pose() -> void:
+	Engine.time_scale = SLOW
+	var hand := _hand(Vector3(82, 100, 0))
+	await wait_physics_frames(30)
+	var pose := Transform3D(LEVEL_GRIP, Vector3(82, 100, 0))
+	var worst := 0.0
+	var owed := 0.0
+	for i: int in 60:
+		# 2.5 m/s of real time, a quick reach.
+		owed += 2.5 * TICK
+		if i % 6 != 3:
+			pose.origin.x += owed
+			owed = 0.0
+		hand.set_target(pose)
+		await wait_physics_frames(1)
+		worst = maxf(worst, (hand.global_position - pose.origin).length())
+	assert_lt(worst, 0.05, "never more than a tick or two of travel behind")
+
+
 func test_a_held_gun_turns_with_the_wrist_in_real_time() -> void:
 	var lag := await _turn_gun(Vector3(85, 100, 0), 4.0)
 	assert_lt(lag.x, 0.15, "keeps up with 4 rad/s of real time")
@@ -224,7 +245,8 @@ func test_a_held_gun_turns_with_the_wrist_in_real_time() -> void:
 
 
 func test_a_wrist_past_the_spin_limit_falls_behind_and_catches_up_without_going_backward() -> void:
-	var lag := await _turn_gun(Vector3(87, 100, 0), 8.0)
+	# Each pose here lasts two ticks, so this is 8 rad/s of real time.
+	var lag := await _turn_gun(Vector3(87, 100, 0), 16.0)
 	assert_gt(lag.x, 0.15, "47 rad/s of world time is 4.7 rad/s of real time at this scale")
 	assert_lt(lag.y, 0.15, "a real second after the wrist stops it has caught up")
 

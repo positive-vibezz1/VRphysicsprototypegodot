@@ -5,6 +5,12 @@ extends RigidBody3D
 const LIFETIME := 4.0
 const MIN_TRACER_LENGTH := 0.05
 const MIN_TRACER_WIDTH := 0.003
+## A bullet that comes out of a contact with this share of its speed only grazed what it hit, and flies on. Jolt takes
+## out the speed into the surface and friction on top of it, so this is about 15 degrees off a hard surface, which is
+## where real bullets stop skipping off concrete and steel and start breaking up on them.
+const RICOCHET_SHARE := 0.7
+## Slower than this it's spent: under 10 J from a 9 mm, and not worth following around the floor.
+const SPENT_SPEED := 50.0
 
 ## How wide the near end of the tracer looks from the player, in radians. About 4 pixels on a headset: the bullet itself
 ## is under a pixel past a couple of meters, and a line that thin breaks up into specks with no antialiasing.
@@ -15,6 +21,10 @@ var _drag_factor := 0.0
 var _age := 0.0
 var _arriving_velocity := Vector3.ZERO
 var _launched_from := Vector3.ZERO
+## Where the streak starts: the muzzle, or the last thing it skipped off.
+var _streak_from := Vector3.ZERO
+## What it was touching on the last tick, so sliding along something is one hit and not one a tick.
+var _touching: Object
 var _last_position := Vector3.ZERO
 var _launch_direction := Vector3.ZERO
 var _in_liquid := false
@@ -30,6 +40,8 @@ func launch(cartridge: CartridgeSpec, from: Vector3, velocity: Vector3) -> void:
 	_age = 0.0
 	_in_liquid = false
 	_launched_from = from
+	_streak_from = from
+	_touching = null
 	_last_position = from
 	_launch_direction = velocity.normalized()
 	var up := Vector3.UP if absf(velocity.normalized().y) < 0.99 else Vector3.RIGHT
@@ -53,7 +65,7 @@ func _physics_process(_delta: float) -> void:
 ## bullet and no further than the muzzle, so it shows where the bullet really is at every frame.
 func _show_tracer(speed: float) -> void:
 	var path := speed * Engine.time_scale / Engine.physics_ticks_per_second
-	var length := clampf(path, MIN_TRACER_LENGTH, maxf(global_position.distance_to(_launched_from), MIN_TRACER_LENGTH))
+	var length := clampf(path, MIN_TRACER_LENGTH, maxf(global_position.distance_to(_streak_from), MIN_TRACER_LENGTH))
 	var camera := get_viewport().get_camera_3d()
 	var width := MIN_TRACER_WIDTH
 	if camera:
@@ -77,20 +89,32 @@ func _splash(from: Vector3, to: Vector3, speed: float) -> void:
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if state.get_contact_count() > 0:
-		# The contact is already solved here, so what it took out of the bullet is what it gave the target.
-		var energy := 0.5 * mass * (_arriving_velocity.length_squared() - state.linear_velocity.length_squared())
-		if DebugLog.enabled:
-			var collider := state.get_contact_collider_object(0) as Node
-			var flown := global_position - _launched_from
-			DebugLog.event("hit", "bullet hit %s %.1f m out after %.0f ms, %.1f cm off the line it left on, %.0f to %.0f m/s, %.0f J, %.2f N s" % [
-				collider.name if collider else &"?", flown.length(), _age * 1000.0,
-				(flown - _launch_direction * flown.dot(_launch_direction)).length() * 100.0, _arriving_velocity.length(),
-				state.linear_velocity.length(), energy, mass * (_arriving_velocity - state.linear_velocity).length()
-			])
-		Ballistics.pool.on_bullet_hit.call_deferred(
-			self, state.get_contact_local_position(0), state.get_contact_local_normal(0),
-			state.get_contact_collider_object(0), energy
-		)
+		var collider := state.get_contact_collider_object(0)
+		var speed_left := state.linear_velocity.length()
+		var glanced := speed_left > SPENT_SPEED and speed_left >= RICOCHET_SHARE * _arriving_velocity.length()
+		if collider != _touching or not glanced:
+			# The contact is already solved here, so what it took out of the bullet is what it gave the target.
+			var energy := 0.5 * mass * (_arriving_velocity.length_squared() - state.linear_velocity.length_squared())
+			if DebugLog.enabled:
+				var flown := global_position - _launched_from
+				DebugLog.event("hit", "bullet %s %s %.1f m out after %.0f ms, %.1f cm off the line it left on, %.0f to %.0f m/s, %.0f J, %.2f N s" % [
+					"skipped off" if glanced else "hit", (collider as Node).name if collider is Node else &"?", flown.length(),
+					_age * 1000.0, (flown - _launch_direction * flown.dot(_launch_direction)).length() * 100.0,
+					_arriving_velocity.length(), speed_left, energy, mass * (_arriving_velocity - state.linear_velocity).length()
+				])
+			Ballistics.pool.on_bullet_hit.call_deferred(
+				self, state.get_contact_local_position(0), state.get_contact_local_normal(0), collider, energy, not glanced
+			)
+		_touching = collider
+		if not glanced:
+			return
+		# It points the way it's going now, and the streak starts over from here.
+		_streak_from = state.transform.origin
+		var up := Vector3.UP if absf(state.linear_velocity.y) < 0.99 * speed_left else Vector3.RIGHT
+		state.transform = Transform3D(Basis.looking_at(state.linear_velocity, up), state.transform.origin)
+		state.angular_velocity = Vector3.ZERO
+	else:
+		_touching = null
 	_age += state.step
 	if _age > LIFETIME:
 		park.call_deferred()

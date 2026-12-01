@@ -69,8 +69,12 @@ func eject_casing(
 	return casing
 
 
-func on_bullet_hit(bullet: Bullet, position: Vector3, normal: Vector3, collider: Object, energy: float) -> void:
-	bullet.park()
+## A bullet that only grazed something flies on, so it isn't stopped here.
+func on_bullet_hit(
+	bullet: Bullet, position: Vector3, normal: Vector3, collider: Object, energy: float, stopped := true
+) -> void:
+	if stopped:
+		bullet.park()
 	Sounds.pool.impact_on(collider, position, energy, sqrt(2.0 * maxf(energy, 0.0) / bullet.mass), bullet.mass, Sounds.Surface.METAL)
 	bullet_hit.emit(collider, energy)
 	# Moving targets would leave the hole floating, so only the static world keeps them.
