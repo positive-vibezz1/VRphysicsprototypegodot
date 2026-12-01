@@ -143,7 +143,7 @@ func release_locked_bolt() -> bool:
 		return false
 	release_bolt()
 	DebugLog.event("gun", "%s bolt released" % name)
-	Ballistics.pool.play_click(frame.global_position)
+	Ballistics.pool.play_click(frame.global_position, 0.01, 0.006, held_mass())
 	return true
 
 
@@ -153,7 +153,8 @@ func cycle_fire_mode() -> bool:
 		return false
 	fire_control.cycle_selector()
 	DebugLog.event("gun", "%s fire mode %s" % [name, FireControl.Selector.keys()[fire_control.selector]])
-	Ballistics.pool.play_click(frame.global_position)
+	# A selector detent: a 2 g plunger on a light spring.
+	Ballistics.pool.play_click(frame.global_position, 0.006, 0.002, held_mass())
 	return true
 
 
@@ -259,7 +260,9 @@ func _strike(energy: float) -> void:
 	if chamber != Chamber.LIVE or not cartridge.primer_fires(energy, _rng):
 		DebugLog.event("gun", "%s click, no shot: pin %.2f J, chamber %s" % [name, energy, Chamber.keys()[chamber]])
 		misfired.emit(energy)
-		Ballistics.pool.play_click(frame.global_position)
+		# The hammer on the pin with nothing to set off, with the share of it that a bolt stop gets out too.
+		var hammer_mass := fire_control.hammer_inertia / (fire_control.strike_radius * fire_control.strike_radius)
+		Ballistics.pool.play_click(frame.global_position, energy * STOP_SOUND_SHARE, hammer_mass, held_mass())
 		return
 	chamber = Chamber.SPENT
 	# The hammer can fall in the tick the bolt gets home, before the rail has stopped it. The bolt stops on the barrel

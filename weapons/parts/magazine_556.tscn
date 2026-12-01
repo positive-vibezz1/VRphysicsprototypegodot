@@ -12,7 +12,7 @@ size = Vector3(0.024, 0.18, 0.062)
 
 [node name="Magazine556" type="RigidBody3D"]
 collision_layer = 32
-collision_mask = 513
+collision_mask = 673
 mass = 0.47
 center_of_mass_mode = 1
 center_of_mass = Vector3(0, -0.09, 0)

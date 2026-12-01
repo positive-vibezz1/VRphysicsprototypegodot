@@ -19,7 +19,6 @@ var _holes: Array[MeshInstance3D] = []
 var _next_bullet := 0
 var _next_casing := 0
 var _next_hole := 0
-var _click: AudioStreamWAV
 
 
 func _ready() -> void:
@@ -49,8 +48,6 @@ func _ready() -> void:
 		hole.visible = false
 		add_child(hole)
 		_holes.append(hole)
-
-	_click = _make_noise_burst(0.015, 0.003)
 
 
 func fire_bullet(cartridge: CartridgeSpec, from: Vector3, velocity: Vector3) -> Bullet:
@@ -86,8 +83,11 @@ func on_bullet_hit(
 		hole.visible = true
 
 
-func play_click(position: Vector3) -> void:
-	Sounds.pool.play(_click, position, 0.4)
+## A small steel part snapping home inside something: a latch, a detent, a hammer on an empty chamber. The energy is
+## what gets out as sound, which is a few percent of what the part had, and it rings the whole thing it's part of. The
+## defaults are a magazine catch, about 10 g let go by its spring at 2 m/s.
+func play_click(position: Vector3, energy := 0.02, part_mass := 0.01, body_mass := 1.0) -> void:
+	Sounds.pool.impact(position, Sounds.Surface.GUN, energy, sqrt(2.0 * energy / part_mass), body_mass, Sounds.Surface.GUN, part_mass)
 
 
 ## Removes bullets, casings and holes left over from before a scene reload, and lets the new scene settle quietly.
@@ -99,22 +99,3 @@ func clear() -> void:
 		casing.park()
 	for hole: MeshInstance3D in _holes:
 		hole.visible = false
-
-
-## Decaying white noise, because the project has no audio assets yet.
-func _make_noise_burst(duration: float, decay: float) -> AudioStreamWAV:
-	var rate := 22050
-	var samples := int(duration * rate)
-	var data := PackedByteArray()
-	data.resize(samples * 2)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = samples
-	var smoothed := 0.0
-	for i: int in samples:
-		smoothed = lerpf(smoothed, rng.randf_range(-1.0, 1.0), 0.5)
-		data.encode_s16(i * 2, int(smoothed * exp(-float(i) / rate / decay) * 32000.0))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = rate
-	wav.data = data
-	return wav

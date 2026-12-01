@@ -184,6 +184,35 @@ func test_a_steeper_hit_stops_the_bullet() -> void:
 	assert_eq(stopped[1], 1)
 
 
+func test_brass_piles_up_on_brass_and_stays_where_it_fell() -> void:
+	var floor_body := _wall(Vector3(0, 110, 0), 0.1)
+	floor_body.rotation.x = PI / 2
+	var lower := Ballistics.pool.eject_casing(NINE, Vector3(0, 110.06, 0), Basis.IDENTITY, Vector3.ZERO, Vector3.ZERO, false)
+	await wait_physics_frames(30)
+	var upper := Ballistics.pool.eject_casing(NINE, Vector3(0, 110.2, 0), Basis.IDENTITY, Vector3.ZERO, Vector3.ZERO, false)
+	await wait_physics_frames(90)
+	assert_gt(upper.global_position.distance_to(lower.global_position), 1.5 * NINE.casing_radius, "not inside each other")
+	assert_gt(upper.global_position.y, 110.05, "on the floor")
+	await wait_seconds(1.0)
+	assert_eq(lower.process_mode, Node.PROCESS_MODE_INHERIT, "still lying there")
+	assert_true(lower.visible)
+
+
+func test_a_dropped_magazine_lands_on_another() -> void:
+	var floor_body := _wall(Vector3(0, 120, 0), 0.1)
+	floor_body.rotation.x = PI / 2
+	var scene: PackedScene = load("res://weapons/parts/magazine_9mm.tscn")
+	var lower: Magazine = scene.instantiate()
+	add_child_autofree(lower)
+	lower.global_transform = Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 120.07, 0))
+	await wait_physics_frames(45)
+	var upper: Magazine = scene.instantiate()
+	add_child_autofree(upper)
+	upper.global_transform = Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 120.3, 0.03))
+	await wait_physics_frames(90)
+	assert_gt(upper.global_position.y, lower.global_position.y + 0.015, "resting on it, not through it")
+
+
 func test_casing_pool_gives_real_mass_and_keeps_going_round() -> void:
 	var first := Ballistics.pool.eject_casing(NINE, Vector3(0, 80, 0), Basis.IDENTITY, Vector3(1, 0, 0), Vector3.ZERO, false)
 	assert_almost_eq(first.mass, NINE.casing_mass, 1.0e-6)
