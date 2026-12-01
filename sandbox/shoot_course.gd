@@ -10,9 +10,9 @@ const DARK := Color(0.03, 0.03, 0.04)
 
 ## Seconds added for each target left standing at the finish.
 @export var miss_penalty := 3.0
-## Light that has already bounced off the walls, with every lamp lit, for a renderer that can't trace it: it comes from
+## Light that has already bounced off the walls, with every lamp lit, for when it isn't being traced: it comes from
 ## all sides alike, and goes down with each lamp shot out. The plaster sends back about half of what lands on it. On
-## the PC renderer the VoxelGI traces the bounces from where each lamp really is, and this isn't used.
+## the PC renderer, with the head inside, the VoxelGI traces the bounces from where each lamp really is instead.
 @export var fake_bounce := Color(0.2, 0.165, 0.125)
 ## Where the best run is kept.
 @export var best_path := "user://shoot_course.cfg"
@@ -36,6 +36,9 @@ var _shown := -1.0
 @onready var _board: Label3D = $Sign
 @onready var _finish_board: Label3D = $FinishBoard
 @onready var _indoors: ReflectionProbe = $Indoors
+@onready var _voxels: VoxelGI = $BouncedLight
+## The inside of the building, in the course's space: the voxels reach 0.4 m past it all round.
+@onready var _inside := AABB(_voxels.position - _voxels.size * 0.5, _voxels.size).grow(-0.4)
 ## Whether this renderer traces bounced light through the VoxelGI.
 @onready var _traced := RenderingServer.get_current_rendering_method() == "forward_plus"
 
@@ -58,12 +61,14 @@ func _ready() -> void:
 	var config := ConfigFile.new()
 	config.load(best_path)
 	best = config.get_value("best", "score", 0.0)
+	_voxels.visible = false
 	_show_bounce()
 	_start.set_state(TrialGate.State.NEXT)
 	_show("BLOCK COURSE\nwalk through START, drop every target, reach FINISH\n%d targets, +%.0f s for each one left%s" % [total, miss_penalty, _best_line()])
 
 
 func _physics_process(delta: float) -> void:
+	_trace_if_inside()
 	if not running:
 		return
 	time += delta
@@ -128,13 +133,21 @@ func _on_bullet_fired() -> void:
 		shots += 1
 
 
+## Seen from outside, Godot's VoxelGI in a headset paints ghost images of the gun and the building over walls, so it
+## only runs with the head inside, where it looks right. Out of sight of it the fake bounce lights the doorways.
+func _trace_if_inside() -> void:
+	var camera := get_viewport().get_camera_3d()
+	var wanted := _traced and camera != null and _inside.has_point(to_local(camera.global_position))
+	if wanted != _voxels.visible:
+		_voxels.visible = wanted
+		_show_bounce()
+
+
 func _show_bounce() -> void:
-	if _traced:
-		return
 	var lit := 0
 	for lamp: HangingLamp in _lamps:
 		lit += int(not lamp.broken)
-	_indoors.ambient_color = DARK + fake_bounce * (float(lit) / maxi(_lamps.size(), 1))
+	_indoors.ambient_color = DARK if _voxels.visible else DARK + fake_bounce * (float(lit) / maxi(_lamps.size(), 1))
 
 
 func _best_line() -> String:

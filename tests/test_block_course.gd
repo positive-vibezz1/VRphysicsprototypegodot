@@ -280,6 +280,8 @@ func test_the_building_shuts_out_the_sky() -> void:
 	var probe: ReflectionProbe = _course.get_node("Indoors")
 	assert_true(probe.interior)
 	assert_eq(probe.ambient_mode, ReflectionProbe.AMBIENT_COLOR)
+	_course._traced = true
+	await _put(Vector3(6.0, 0.05, -9.0))
 	assert_lt(probe.ambient_color.get_luminance(), 0.1, "what light there is comes from the lamps")
 	var space := _course.get_world_3d().direct_space_state
 	# Straight up from each floor, something is overhead.
@@ -313,6 +315,11 @@ func test_where_light_is_traced_the_voxels_cover_the_building_and_the_fake_stays
 		assert_true(AABB(voxels.position - voxels.size * 0.5, voxels.size).has_point(corner), "covers %s" % corner)
 	var probe: ReflectionProbe = _course.get_node("Indoors")
 	_course._traced = true
-	probe.ambient_color = _course.DARK
+	await _put(Vector3(6.0, 0.05, -9.0))
+	assert_true(voxels.visible, "traced with the head inside")
+	assert_eq(probe.ambient_color, _course.DARK, "and nothing faked on top")
 	(_course.get_node("Lamp1") as HangingLamp).relight()
 	assert_eq(probe.ambient_color, _course.DARK)
+	await _put(Vector3(6.0, 0.05, 0.0))
+	assert_false(voxels.visible, "off outside, where it ghosts in a headset")
+	assert_gt(probe.ambient_color.get_luminance(), _course.DARK.get_luminance() * 3.0, "faked for what shows through the door")

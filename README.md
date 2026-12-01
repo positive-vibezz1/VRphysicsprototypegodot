@@ -431,6 +431,8 @@ What the lamps' light does after it lands depends on the renderer:
   frame cones are traced through them from the lamps as they are, so a swinging lamp's bounce swings and a shot out
   lamp's bounce goes. Godot has no hardware ray tracing, and this is its closest real-time thing to it. After moving
   or adding a block in the building, bake again: `$GODOT --xr-mode off --path . -s res://tools/bake_course_light.gd`
+  It only runs while your head is inside the building: seen from outside in a headset, it painted ghost images over
+  walls.
 - **On the standalone builds (Mobile)** it's faked: the same dim light from all sides, in proportion to how many lamps
   are still lit (`fake_bounce` on the course).
 
