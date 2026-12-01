@@ -1,8 +1,13 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://sandbox/parkour_block.gd" id="1"]
 [ext_resource type="Shader" path="res://sandbox/world_grid.gdshader" id="2"]
 [ext_resource type="PackedScene" path="res://sandbox/dummy.tscn" id="3"]
+[ext_resource type="Script" path="res://sandbox/shoot_course.gd" id="course"]
+[ext_resource type="Script" path="res://sandbox/trial_gate.gd" id="gate"]
+[ext_resource type="PackedScene" path="res://sandbox/steel_target.tscn" id="steel"]
+[ext_resource type="PackedScene" path="res://sandbox/swinger.tscn" id="swinger"]
+[ext_resource type="PackedScene" path="res://sandbox/plate_rack.tscn" id="plate_rack"]
 
 [sub_resource type="ShaderMaterial" id="deck"]
 shader = ExtResource("2")
@@ -22,11 +27,12 @@ metallic = 0.3
 roughness = 0.5
 
 [node name="BlockCourse" type="Node3D"]
+script = ExtResource("course")
 
 [node name="Sign" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 1)
 billboard = 1
-pixel_size = 0.006
+pixel_size = 0.004
 text = "BLOCK COURSE"
 font_size = 48
 outline_size = 8
@@ -113,3 +119,39 @@ climbable = true
 
 [node name="Dummy7" parent="." instance=ExtResource("3")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 2, -31)
+
+[node name="Start" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -1.2)
+script = ExtResource("gate")
+size = Vector3(5.5, 2.5, 0.6)
+title = "START"
+color = Color(0.3, 1, 0.4, 1)
+
+[node name="Finish" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 3.25, -32)
+script = ExtResource("gate")
+size = Vector3(2.4, 2.5, 3.6)
+title = "FINISH"
+color = Color(1, 0.4, 0.3, 1)
+
+[node name="FinishBoard" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 5.6, -33.5)
+billboard = 1
+pixel_size = 0.004
+font_size = 48
+outline_size = 8
+
+[node name="SteelA" parent="." instance=ExtResource("steel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -7.5)
+
+[node name="Swinger" parent="." instance=ExtResource("swinger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -16)
+
+[node name="PlateRack" parent="." instance=ExtResource("plate_rack")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.5, 0, -17.5)
+
+[node name="SteelB" parent="." instance=ExtResource("steel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -26.5)
+
+[node name="SteelC" parent="." instance=ExtResource("steel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, -33.6)

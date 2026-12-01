@@ -10,6 +10,7 @@ const CASING_COUNT := 48
 const HOLE_COUNT := 64
 
 signal bullet_hit(collider: Object, energy: float)
+signal bullet_fired
 
 static var pool: Ballistics
 
@@ -54,6 +55,7 @@ func fire_bullet(cartridge: CartridgeSpec, from: Vector3, velocity: Vector3) -> 
 	var bullet := _bullets[_next_bullet]
 	_next_bullet = (_next_bullet + 1) % BULLET_COUNT
 	bullet.launch(cartridge, from, velocity)
+	bullet_fired.emit()
 	return bullet
 
 

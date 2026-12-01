@@ -18,7 +18,12 @@ const TIPPED := 0.5
 @export var head_factor := 5.0
 @export var recovery_time := 6.0
 
+## It went down, to a bullet or by being knocked over.
+signal downed
+
 var health := 0.0
+## Whether it gets back up by itself. A course turns this off so that what's down stays down until the run is over.
+var recovers := true
 
 var _home: Array[Transform3D] = []
 
@@ -64,11 +69,19 @@ func _go_down(cause: String) -> void:
 	health = 0.0
 	_show_health(cause)
 	_set_springs(false)
+	downed.emit()
 	get_tree().create_timer(recovery_time, false, true).timeout.connect(_recover)
 
 
 func _recover() -> void:
-	DebugLog.event("dummy", "%s back up" % name)
+	if recovers and health <= 0.0:
+		reset()
+
+
+## Back to full health and, if it's off its stand, back where it started.
+func reset() -> void:
+	if health <= 0.0:
+		DebugLog.event("dummy", "%s back up" % name)
 	health = max_health
 	_show_health("")
 	_set_springs(true)

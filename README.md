@@ -38,10 +38,11 @@ The main scene is the test range, `sandbox/range.tscn`.
 |---|---|
 | **Pistol** | 9×19 mm, short recoil, 114 mm barrel, 17-round magazine, semi-auto. Hammer-fired. |
 | **AR** | 5.56×45 mm, direct-impingement gas system, 368 mm barrel, 30-round magazine. Semi, 3-round burst, full auto and safe. Two-handed, with a stock that braces on your shoulder. |
-| **Targets** | Steel plates at 5, 10, 25 and 50 m that flash when hit, a spinner a rifle takes over the top, a swinging plate, a plate rack that resets itself, a skip shot off an angled plate into a gong, a plate behind 2 m of water, a damageable dummy, a paper target, and crates and cans to knock around. |
+| **Targets** | Steel plates at 5, 10, 25 and 50 m that flash when hit and swing when pushed by a hand or a gun, a spinner a rifle takes over the top, a swinging plate, a plate rack that resets itself, a skip shot off an angled plate into a gong, a plate behind 2 m of water, a damageable dummy, a paper target, and crates and cans to knock around. |
 | **Shot readout** | A panel on the table shows the last shot's muzzle velocity, peak chamber pressure, time in the bore, recoil impulse and firing-pin energy, or why it misfired. |
 | **Media boxes** | A box of water and a box of thin air, to hear and feel what they do to sound, drag and buoyancy. |
-| **Movement** | A parkour course and a block course, plus an 11-section timed movement trial west of the range (sprint, slalom, steps, jumps, swing jump, ladder and bars, rock wall, grapple swing, grapple haul, drop, wade). |
+| **Shooting course** | The block course east of the table is a timed run: walk through START, put down 7 dummies, 3 plates, a swinger and a plate rack from behind cover, off a ramp, across a gap and down an alley, and climb to FINISH. Each target left standing adds 3 s, and the best score is kept. |
+| **Movement** | A parkour course, plus an 11-section timed movement trial west of the range (sprint, slalom, steps, jumps, swing jump, ladder and bars, rock wall, grapple swing, grapple haul, drop, wade). |
 | **Gear on your body** | Holsters at both hips and behind both shoulders that hand the gun to a hand squeezed over them, and a magazine pouch at the belt buckle. |
 | **Bullet time** | Slows the world to 10% on a rechargeable meter. |
 
@@ -416,6 +417,9 @@ hits, emits `hit(energy)` and lights up its `flash_mesh`. Add an `ImpactSound` c
   do. Hinge limits are the stops, and a hinge motor is a reset.
 - **Drive it** with forces from `_physics_process`, as `swinger.gd` does.
 - **Give it health** by turning the energy into damage, as `dummy.gd` does.
+
+To put one in the shooting course, add it to `sandbox/block_course.tscn`: the run counts every `Target` and `Dummy`
+under it.
 
 ### A prop
 

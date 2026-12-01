@@ -1,0 +1,120 @@
+extends Node3D
+## A timed run through the block course: walk through the start gate, put down everything on the way and get to the
+## finish on top of the last wall. Dummies have to go down, and steel only has to be hit. Each target left standing
+## adds a penalty to the time, so running past them isn't the fast way. The time is world time, as in the time trial,
+## so bullet time is worth using. It finds its targets among its own children, so adding one to the scene adds it to
+## the run.
+
+## Seconds added for each target left standing at the finish.
+@export var miss_penalty := 3.0
+## Where the best run is kept.
+@export var best_path := "user://shoot_course.cfg"
+
+var running := false
+## Of the run in progress, or the last one.
+var time := 0.0
+var shots := 0
+var down := 0
+var total := 0
+var score := 0.0
+var best := 0.0
+
+var _dummies: Array[Dummy] = []
+var _done: Dictionary[Node, bool] = {}
+var _shown := -1.0
+
+@onready var _start: TrialGate = $Start
+@onready var _finish: TrialGate = $Finish
+@onready var _board: Label3D = $Sign
+@onready var _finish_board: Label3D = $FinishBoard
+
+
+func _ready() -> void:
+	for node: Node in find_children("*", "Node3D", true, false):
+		if node is Dummy:
+			_dummies.append(node)
+			(node as Dummy).downed.connect(_on_target_done.bind(node))
+			total += 1
+		elif node is Target:
+			(node as Target).hit.connect(_on_target_hit.bind(node))
+			total += 1
+	Ballistics.pool.bullet_fired.connect(_on_bullet_fired)
+	_start.body_entered.connect(_on_start_entered)
+	_finish.body_entered.connect(_on_finish_entered)
+	var config := ConfigFile.new()
+	config.load(best_path)
+	best = config.get_value("best", "score", 0.0)
+	_start.set_state(TrialGate.State.NEXT)
+	_show("BLOCK COURSE\nwalk through START, drop every target, reach FINISH\n%d targets, +%.0f s for each one left%s" % [total, miss_penalty, _best_line()])
+
+
+func _physics_process(delta: float) -> void:
+	if not running:
+		return
+	time += delta
+	# Ten times a second is plenty for a clock, and keeps a string from being built every tick.
+	if time - _shown >= 0.1:
+		_shown = time
+		_show("%.1f s   %d / %d down" % [time, down, total])
+
+
+func _on_start_entered(_body: Node3D) -> void:
+	running = true
+	time = 0.0
+	shots = 0
+	down = 0
+	_shown = -1.0
+	_done.clear()
+	for dummy: Dummy in _dummies:
+		dummy.recovers = false
+		dummy.reset()
+	_start.set_state(TrialGate.State.PASSED)
+	_finish.set_state(TrialGate.State.NEXT)
+	DebugLog.event("trial", "block course run started, %d targets" % total)
+
+
+func _on_finish_entered(_body: Node3D) -> void:
+	if not running:
+		return
+	running = false
+	score = time + miss_penalty * (total - down)
+	var record := best == 0.0 or score < best
+	if record:
+		best = score
+		var config := ConfigFile.new()
+		config.set_value("best", "score", best)
+		config.save(best_path)
+	_show("%.1f s + %d left x %.0f s = %.1f s%s\n%d of %d down with %d shots%s" % [
+		time, total - down, miss_penalty, score, "  NEW BEST" if record else "", down, total, shots, _best_line()
+	])
+	DebugLog.event("trial", "block course run: %.2f s, %d of %d down, %d shots, score %.2f, best %.2f" % [time, down, total, shots, score, best])
+	for dummy: Dummy in _dummies:
+		dummy.recovers = true
+		dummy.reset()
+	_start.set_state(TrialGate.State.NEXT)
+	_finish.set_state(TrialGate.State.WAITING)
+
+
+func _on_target_hit(_energy: float, target: Node) -> void:
+	_on_target_done(target)
+
+
+## Each target counts once a run.
+func _on_target_done(target: Node) -> void:
+	if running and not _done.has(target):
+		_done[target] = true
+		down += 1
+
+
+func _on_bullet_fired() -> void:
+	if running:
+		shots += 1
+
+
+func _best_line() -> String:
+	return "\nbest %.1f s" % best if best > 0.0 else ""
+
+
+func _show(text: String) -> void:
+	_board.text = text
+	_finish_board.text = text

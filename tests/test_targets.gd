@@ -97,3 +97,20 @@ func test_the_swinger_keeps_swinging_and_comes_back_from_a_hit() -> void:
 	assert_eq(plate.hits, 1, "it can be hit on the move")
 	await wait_seconds(10.0)
 	assert_almost_eq(await reach.call(), sin(deg_to_rad(35.0)), 0.08, "the drive brings the swing back")
+
+
+func test_a_hand_pushes_a_hanging_plate() -> void:
+	var plate: Target = _place("res://sandbox/steel_target.tscn", Vector3(0, 340, 0)).get_node("Plate")
+	var hand: PhysicsHand = (load("res://player/physics_hand.tscn") as PackedScene).instantiate()
+	add_child_autofree(hand)
+	var grip := Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
+	var at := plate.global_position + Vector3(0, -0.05, 0.3)
+	hand.set_target(Transform3D(grip, at))
+	await wait_physics_frames(10)
+	for i: int in 40:
+		at.z -= 0.012
+		hand.set_target(Transform3D(grip, at))
+		await wait_physics_frames(1)
+	assert_lt(plate.global_basis.y.y, 0.995, "swung back on its hinge")
+	assert_eq(plate.hits, 0, "and that's not a hit")
+

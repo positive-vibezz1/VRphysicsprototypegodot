@@ -15,6 +15,17 @@ const FIRING_POINTS: Dictionary[String, Vector3] = {
 	"Dummy7": Vector3(7.5, 3.6, -32.0),
 }
 
+## The same for the steel, with the shape to hit.
+const STEEL_POINTS: Dictionary[String, Vector3] = {
+	"SteelA/Plate": Vector3(1.2, 1.6, -2.0),
+	"Swinger/Plate": Vector3(0.0, 1.6, -11.5),
+	"PlateRack/Plate1": Vector3(0.0, 3.1, -17.5),
+	"PlateRack/Plate5": Vector3(0.0, 3.1, -17.5),
+	"SteelB/Plate": Vector3(0.0, 2.8, -24.0),
+	"SteelC/Plate": Vector3(0.0, 1.6, -31.5),
+}
+const RIFLE: CartridgeSpec = preload("res://weapons/parts/cartridge_556x45.tres")
+
 var _left: XRControllerTracker
 var _right: XRControllerTracker
 var _player: Player
@@ -29,6 +40,9 @@ func before_each() -> void:
 	add_child_autofree(range_scene)
 	_player = range_scene.get_node("Player")
 	_course = range_scene.get_node("BlockCourse")
+	_course.best_path = "user://test_shoot_course.cfg"
+	DirAccess.remove_absolute(_course.best_path)
+	_course.best = 0.0
 	_player.global_position = _course.to_global(Vector3(1.2, 0, 1))
 	await wait_physics_frames(10)
 
@@ -125,3 +139,57 @@ func test_the_last_wall_has_a_lip_a_hand_can_reach() -> void:
 	var lip: StaticBody3D = _course.get_node("ClimbLip")
 	assert_ne(lip.collision_layer & PhysicsHand.CLIMBABLE_LAYER, 0, "can be gripped")
 	assert_between(lip.global_position.y, 1.8, 2.3, "and reached from the floor")
+
+
+func test_the_steel_can_be_seen_from_the_route() -> void:
+	await wait_physics_frames(30)
+	var space := _course.get_world_3d().direct_space_state
+	for path: String in STEEL_POINTS:
+		var plate: RigidBody3D = _course.get_node(path)
+		var shape: Node3D = plate.get_node("CollisionShape3D")
+		var seen := space.intersect_ray(PhysicsRayQueryParameters3D.create(_course.to_global(STEEL_POINTS[path]), shape.global_position, 1 | 512))
+		assert_eq(seen.get("collider"), plate, path + " is in view")
+	assert_eq(_course.total, DUMMY_COUNT + 9, "7 dummies, 3 plates, a swinger and a rack of 5")
+
+
+## Puts the body in the finish gate, as climbing the last wall would. test_player covers the climb.
+func _finish() -> void:
+	_left.set_input(&"primary", Vector2.ZERO)
+	_player.linear_velocity = Vector3.ZERO
+	_player.global_position = _course.to_global(Vector3(9.6, 2.05, -32))
+	await wait_physics_frames(5)
+
+
+func test_a_run_times_the_route_and_counts_what_went_down() -> void:
+	assert_false(_course.running, "not until the gate")
+	await _walk_to(1.2, -2.5)
+	_left.set_input(&"primary", Vector2.ZERO)
+	assert_true(_course.running, "walking through the start gate starts it")
+	var dummy: Dummy = _course.get_node("Dummy1")
+	var head: RigidBody3D = dummy.get_node("Head")
+	var plate: RigidBody3D = _course.get_node("SteelA/Plate")
+	var from := _player.global_position + Vector3.UP * 1.6
+	Ballistics.pool.fire_bullet(RIFLE, from, from.direction_to(head.global_position) * 900.0)
+	Ballistics.pool.fire_bullet(NINE, from, from.direction_to(plate.global_position) * 370.0)
+	Ballistics.pool.fire_bullet(NINE, from, from.direction_to(plate.global_position) * 370.0)
+	await wait_seconds(dummy.recovery_time + 1.0)
+	assert_eq(dummy.health, 0.0, "what's down stays down for the run")
+	assert_eq(_course.down, 2, "a dummy and a plate, the plate once")
+	assert_eq(_course.shots, 3)
+	await _finish()
+	assert_false(_course.running)
+	assert_almost_eq(_course.score, _course.time + _course.miss_penalty * (_course.total - 2), 0.001, "time plus what was left")
+	assert_gt(_course.time, dummy.recovery_time)
+	assert_eq(_course.best, _course.score, "a first run is the best")
+	assert_eq(dummy.health, dummy.max_health, "and everything gets back up")
+	assert_string_contains((_course.get_node("Sign") as Label3D).text, "NEW BEST")
+	var saved := ConfigFile.new()
+	saved.load(_course.best_path)
+	assert_almost_eq(saved.get_value("best", "score", 0.0) as float, _course.score as float, 0.001)
+
+
+func test_the_finish_does_nothing_without_a_run() -> void:
+	await _finish()
+	assert_eq(_course.score, 0.0)
+	assert_eq(_course.best, 0.0)
+
