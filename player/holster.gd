@@ -7,6 +7,10 @@ extends BodySpot
 ## Every holster in the scene, for a hand letting go of a gun to look through.
 static var all: Array[Holster] = []
 
+## An empty hand squeezing this close to the holster gets the gun in it, without having to find the grip: it can't be
+## seen at the hip or behind the shoulder, and the real hand feels nothing there.
+@export var draw_reach := 0.2
+
 var gun: Gun
 
 
@@ -35,6 +39,19 @@ static func stow(released: Gun) -> bool:
 	if nearest and off.length() < 0.5:
 		DebugLog.event("hand", "%s let go %.2f m from the %s (%+.2f right, %+.2f up, %+.2f back), which takes one within %.2f m" % [released.name, off.length(), nearest.name, off.x, off.y, off.z, nearest.radius])
 	return false
+
+
+## The grip of the holstered gun whose holster this point is over, the nearest if there are two.
+static func grip_near(point: Vector3) -> GrabPoint:
+	var best: GrabPoint
+	var nearest := INF
+	for holster: Holster in all:
+		if holster.gun and not holster.gun.grip.holder:
+			var distance := holster.spot().origin.distance_to(point)
+			if distance < maxf(holster.draw_reach, holster.radius) and distance < nearest:
+				best = holster.gun.grip
+				nearest = distance
+	return best
 
 
 ## Where a point is from the spot, along the torso's right, up and back.

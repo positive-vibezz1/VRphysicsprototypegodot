@@ -120,6 +120,36 @@ func test_gripping_it_again_draws_it_and_it_goes_with_the_hand() -> void:
 	assert_lt(pistol.grip.palm_transform(false).origin.distance_to(_right.global_position), 0.05, "follows the hand")
 
 
+func test_a_hand_anywhere_over_the_holster_gets_the_gun() -> void:
+	var pistol: Gun = await _gun_in(_right, PISTOL_SCENE)
+	await _move(_right, _hip.spot().origin)
+	_right.input_grip = 0.0
+	await wait_physics_frames(2)
+	await _move(_right, AWAY)
+	# Well off the grip itself, which takes a hand within 10 cm.
+	var beside := _hip.spot().origin + Vector3(0.05, 0.12, -0.1)
+	await _move(_right, beside)
+	assert_gt(pistol.grip.reach_distance(_right.global_position), 0.0, "not on the grip")
+	_right.input_grip = 1.0
+	await wait_physics_frames(2)
+	assert_eq(_right.held, pistol.grip, "snapped into the hand")
+	assert_null(_hip.gun)
+	assert_lt(pistol.grip.palm_transform(false).origin.distance_to(_right.global_position), 0.05, "where the hand is")
+	assert_true(_all_frozen(pistol, false))
+
+
+func test_a_hand_away_from_the_holster_gets_nothing() -> void:
+	var pistol: Gun = await _gun_in(_right, PISTOL_SCENE)
+	await _move(_right, _hip.spot().origin)
+	_right.input_grip = 0.0
+	await wait_physics_frames(2)
+	await _move(_right, _hip.spot().origin + Vector3(0, 0.1, -0.35))
+	_right.input_grip = 1.0
+	await wait_physics_frames(2)
+	assert_null(_right.held)
+	assert_eq(_hip.gun, pistol)
+
+
 func test_a_holstered_gun_cant_be_pulled_from_afar() -> void:
 	var pistol: Gun = await _gun_in(_right, PISTOL_SCENE)
 	await _move(_right, _hip.spot().origin)

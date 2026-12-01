@@ -87,6 +87,9 @@ var _carried_inertia := Vector3.ZERO
 var _previous_goal := Transform3D.IDENTITY
 var _previous_velocity := Vector3.ZERO
 var _previous_spin := Vector3.ZERO
+## The controller's velocity and spin on the tick before, and how much of them the hand has been handed so far.
+var _last_velocity := Vector3.ZERO
+var _last_spin := Vector3.ZERO
 ## Where this body should sit relative to the controller. A support hand snaps away from the controller to its
 ## spot on the gun, and keeps that offset so grabbing doesn't yank the gun back toward the controller.
 var _hold_offset := Transform3D.IDENTITY
@@ -95,6 +98,7 @@ var _grip_armed := true
 var _was_mag_release := false
 var _was_bolt_release := false
 var _was_fire_mode := false
+var _was_over_holster := false
 
 @onready var _laser: MeshInstance3D = $Laser
 
@@ -132,6 +136,11 @@ func _physics_process(delta: float) -> void:
 	elif _target_valid:
 		_track(delta)
 	_update_remote_target()
+	# A tick in the palm on reaching a holstered gun, since nothing else says the hand has found it.
+	var over_holster := not held and not climbing and Holster.grip_near(global_position) != null
+	if over_holster and not _was_over_holster:
+		_pulse(0.25, 0.02)
+	_was_over_holster = over_holster
 	_update_grab()
 	_update_held_controls()
 	if _fingers:
@@ -154,6 +163,8 @@ func _track(delta: float) -> void:
 		_previous_goal = target
 		_previous_velocity = Vector3.ZERO
 		_previous_spin = Vector3.ZERO
+		_last_velocity = Vector3.ZERO
+		_last_spin = Vector3.ZERO
 		return
 
 	var target_velocity := (goal.origin - _previous_goal.origin) / delta
@@ -200,13 +211,22 @@ func _track(delta: float) -> void:
 func _keep_up(velocity: Vector3, spin: Vector3) -> void:
 	var slowness := Engine.time_scale
 	var extra := 1.0 - slowness * slowness
-	var linear := (velocity - _previous_velocity) * extra
-	var capped_spin := spin.limit_length(MOST_SPIN)
-	var turn := (capped_spin - _previous_spin) * extra
-	_previous_velocity = velocity
-	_previous_spin = capped_spin
-	if extra <= 0.0 or linear.length() * slowness > MOST_ARM_CHANGE or turn.length() * slowness > MOST_WRIST_CHANGE:
+	# Poses come once a rendered frame, and frames don't line up with ticks: a tick that sees no new pose reads as a
+	# dead stop and the next as twice the speed. Over two ticks that averages out to what the arm did. What's left is
+	# taken up no faster than an arm changes speed, so tracking that jumps and comes back moves the hand a few
+	# centimeters instead of throwing it, and nothing is ever dropped: a change let go of here would leave the hand
+	# that much speed short for good, a long way behind a fast reach.
+	var change := ((velocity + _last_velocity) * 0.5 - _previous_velocity).limit_length(MOST_ARM_CHANGE / slowness)
+	var spin_change := ((spin + _last_spin) * 0.5).limit_length(MOST_SPIN) - _previous_spin
+	spin_change = spin_change.limit_length(MOST_WRIST_CHANGE / slowness)
+	_last_velocity = velocity
+	_last_spin = spin
+	_previous_velocity += change
+	_previous_spin += spin_change
+	if extra <= 0.0:
 		return
+	var linear := change * extra
+	var turn := spin_change * extra
 	var pivot := global_position
 	if _is_steered():
 		# Each hand swings the gun about the other, and they share what's along the line between them.
@@ -262,6 +282,8 @@ func _update_held_controls() -> void:
 
 func _grab_nearest() -> void:
 	var point := _nearest_point()
+	if not point:
+		point = Holster.grip_near(global_position)
 	if not point and pouch:
 		point = pouch.draw(self)
 	if not point and _take_hold():
@@ -299,6 +321,8 @@ func let_go_of_hold() -> void:
 		_previous_goal = target
 		_previous_velocity = controller_velocity
 		_previous_spin = Vector3.ZERO
+		_last_velocity = controller_velocity
+		_last_spin = Vector3.ZERO
 
 
 func _nearest_point() -> GrabPoint:
@@ -318,7 +342,7 @@ func _nearest_point() -> GrabPoint:
 ## of a gun that need a hand on them, like the slide, are only reachable in person.
 func _update_remote_target() -> void:
 	remote_target = null
-	if not held and not climbing and not _nearest_point() and not (pouch and pouch.can_draw(self)):
+	if not held and not climbing and not _nearest_point() and not Holster.grip_near(global_position) and not (pouch and pouch.can_draw(self)):
 		var pointing := aim_direction if aim_direction != Vector3.ZERO else -global_basis.y
 		var best := cos(deg_to_rad(remote_grab_cone))
 		for point: GrabPoint in GrabPoint.all:
