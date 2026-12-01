@@ -4,8 +4,6 @@ extends GutTest
 const HAND_SCENE: PackedScene = preload("res://player/physics_hand.tscn")
 const PISTOL_SCENE: PackedScene = preload("res://weapons/pistol/pistol.tscn")
 const AR_SCENE: PackedScene = preload("res://weapons/ar/ar.tscn")
-const MAG_9MM: PackedScene = preload("res://weapons/parts/magazine_9mm.tscn")
-const MAG_556: PackedScene = preload("res://weapons/parts/magazine_556.tscn")
 const LEVEL_GRIP := Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
 const HEAD := Vector3(0, 101.6, 0)
 
@@ -31,7 +29,6 @@ func before_each() -> void:
 	floor_body.position = Vector3(0, 100.4, 0)
 	_world.add_child(floor_body)
 	_pouch = MagPouch.new()
-	_pouch.magazines = [MAG_9MM, MAG_556]
 	_pouch.head = head
 	_pouch.pose = Transform3D(Basis.IDENTITY, Vector3(0, -0.6, -0.12))
 	_pouch.radius = 0.2
@@ -77,7 +74,7 @@ func test_an_empty_hand_at_the_belt_draws_a_full_mag_for_the_pistol() -> void:
 	assert_not_null(_left.held, "something is in the hand")
 	var mag := _left.held.owner as Magazine
 	assert_not_null(mag, "and it's a magazine")
-	assert_eq(mag.cartridge, pistol.mag_well.cartridge, "that fits the pistol")
+	assert_true(pistol.mag_well.fits(mag), "that fits the pistol")
 	assert_eq(mag.count, mag.capacity, "full")
 	assert_almost_eq(mag.mass, mag.empty_mass + mag.capacity * mag.cartridge.round_mass, 1.0e-6, "and as heavy as full")
 	assert_lt(mag.grab_point.palm_transform().origin.distance_to(_left.global_position), 0.03, "in the palm")
@@ -89,7 +86,7 @@ func test_the_ar_gets_a_rifle_mag() -> void:
 	await _squeeze(_left)
 	var mag := _left.held.owner as Magazine if _left.held else null
 	assert_not_null(mag)
-	assert_eq(mag.cartridge, ar.mag_well.cartridge)
+	assert_true(ar.mag_well.fits(mag))
 	assert_eq(mag.count, 30)
 
 

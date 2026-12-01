@@ -99,7 +99,7 @@ collision_layer = 0
 collision_mask = 32
 monitorable = false
 script = ExtResource("4")
-cartridge = ExtResource("2")
+magazine_scene = ExtResource("6")
 
 [node name="Mouth" type="CollisionShape3D" parent="Frame/MagWell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)

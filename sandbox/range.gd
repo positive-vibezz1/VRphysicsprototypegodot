@@ -27,9 +27,12 @@ Menu: reset. Hold Y with an empty left hand: adjust where your hands sit."""
 func _ready() -> void:
 	DebugLog.save_console()
 	Ballistics.pool.clear()
-	for gun: Gun in [$Pistol as Gun, $AR as Gun]:
-		gun.shot_fired.connect(_on_shot_fired.bind(gun))
-		gun.misfired.connect(_on_misfired.bind(gun))
+	# Every gun in the scene, so one more on the table needs nothing added here.
+	for node: Node in find_children("*", "Node3D", true, false):
+		var gun := node as Gun
+		if gun:
+			gun.shot_fired.connect(_on_shot_fired.bind(gun))
+			gun.misfired.connect(_on_misfired.bind(gun))
 	var player: Player = $Player
 	player.controllers_changed.connect(_show_controls)
 	_show_controls(player.controller_profile)

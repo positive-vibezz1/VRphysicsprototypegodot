@@ -51,6 +51,8 @@ const STOP_SOUND_SHARE := 0.03
 @export var feed_work := 0.15
 ## Case ejection speed for a given bolt speed.
 @export var eject_speed_factor := 0.7
+## Which way cases leave, along the frame's axes: to the right, a bit up and back. Turn x around for a left side port.
+@export var eject_direction := Vector3(0.8, 0.5, 0.3)
 ## Shot to shot spread of the powder charge (relative standard deviation).
 @export var charge_spread := 0.007
 
@@ -309,8 +311,8 @@ func _eject() -> void:
 		DebugLog.event("gun", "%s threw out a %s round" % [name, "live" if live else "spent"])
 	var offset := ejection_port.global_position - frame.global_position
 	var state := PhysicsServer3D.body_get_direct_state(frame.get_rid())
-	# Thrown to the right, a bit up and back, in proportion to how hard the ejector hits the case.
-	var direction := (frame.global_basis * Vector3(0.8, 0.5, 0.3)).normalized()
+	# In proportion to how hard the ejector hits the case.
+	var direction := (frame.global_basis * eject_direction).normalized()
 	var speed := absf(_rail.velocity) * eject_speed_factor
 	var velocity := state.get_velocity_at_local_position(offset) + direction * speed
 	var spin := frame.global_basis.y * speed * 12.0

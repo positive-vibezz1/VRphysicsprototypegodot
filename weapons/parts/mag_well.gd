@@ -3,7 +3,8 @@ extends Area3D
 ## Takes a magazine on a slider joint, latches it when seated and lets it fall out when released.
 ## The node's transform is the seated magazine pose, with +Y pointing up into the gun.
 
-@export var cartridge: CartridgeSpec
+## The magazine that goes in here, and the one the belt pouch hands out for this gun. Nothing else fits.
+@export var magazine_scene: PackedScene
 ## How far below the seated pose the magazine starts or stops being on the rails.
 @export var engage_length := 0.09
 ## A magazine pushed this close snaps home, like the last bit of a real one clicking in.
@@ -70,8 +71,12 @@ func release() -> void:
 	_frame.apply_central_impulse(-out * eject_speed * magazine.mass)
 
 
+func fits(mag: Magazine) -> bool:
+	return magazine_scene != null and mag.scene_file_path == magazine_scene.resource_path
+
+
 func _can_capture(mag: Magazine) -> bool:
-	if mag.cartridge != cartridge:
+	if not fits(mag):
 		return false
 	var depth := _depth_of(mag)
 	# The margin stops a magazine that just dropped out from being caught again.

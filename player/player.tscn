@@ -7,8 +7,6 @@
 [ext_resource type="PackedScene" path="res://player/grapple.tscn" id="5"]
 [ext_resource type="Script" path="res://player/bullet_time.gd" id="6"]
 [ext_resource type="Script" path="res://player/mag_pouch.gd" id="mag_pouch"]
-[ext_resource type="PackedScene" path="res://weapons/parts/magazine_9mm.tscn" id="magazine_9mm"]
-[ext_resource type="PackedScene" path="res://weapons/parts/magazine_556.tscn" id="magazine_556"]
 [ext_resource type="Material" path="res://weapons/parts/materials/graphite.tres" id="graphite"]
 [ext_resource type="Script" path="res://player/holster.gd" id="holster"]
 
@@ -139,7 +137,6 @@ script = ExtResource("mag_pouch")
 head = NodePath("../XROrigin3D/XRCamera3D")
 pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, -0.12)
 radius = 0.2
-magazines = Array[PackedScene]([ExtResource("magazine_9mm"), ExtResource("magazine_556")])
 
 [node name="Mesh" type="MeshInstance3D" parent="MagPouch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
