@@ -1,6 +1,7 @@
 [gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://audio/impact_sound.gd" id="impact_sound"]
+[ext_resource type="Script" path="res://sandbox/target.gd" id="target"]
 
 [sub_resource type="StandardMaterial3D" id="steel"]
 albedo_color = Color(0.75, 0.3, 0.15, 1)
@@ -50,12 +51,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.65, 0)
 mesh = SubResource("post_mesh")
 surface_material_override/0 = SubResource("post")
 
-[node name="Plate" type="RigidBody3D" parent="."]
+[node name="Plate" type="RigidBody3D" parent="." node_paths=PackedStringArray("flash_mesh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.135, 0)
 collision_layer = 512
 collision_mask = 66
 mass = 2.9
 angular_damp = 0.4
+script = ExtResource("target")
+flash_mesh = NodePath("Mesh")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Plate"]
 shape = SubResource("plate_shape")

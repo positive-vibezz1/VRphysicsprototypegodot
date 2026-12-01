@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/impact_sound.gd" id="impact_sound"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.35, 0.35, 0.35)
+
+[sub_resource type="BoxMesh" id="mesh"]
+size = Vector3(0.35, 0.35, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.47, 0.34, 0.22, 1)
+roughness = 0.9
+
+[node name="Crate" type="RigidBody3D"]
+collision_layer = 512
+collision_mask = 591
+mass = 4.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+surface_material_override/0 = SubResource("wood")
+
+[node name="ImpactSound" type="Node" parent="."]
+script = ExtResource("impact_sound")
+surface = 3

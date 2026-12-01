@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/impact_sound.gd" id="impact_sound"]
+[ext_resource type="Script" path="res://sandbox/swinger.gd" id="swinger"]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.75, 0.3, 0.15, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="post"]
+albedo_color = Color(0.25, 0.25, 0.25, 1)
+
+[sub_resource type="BoxShape3D" id="plate_shape"]
+size = Vector3(0.3, 0.3, 0.01)
+
+[sub_resource type="BoxMesh" id="plate_mesh"]
+size = Vector3(0.3, 0.3, 0.01)
+
+[sub_resource type="BoxMesh" id="arm_mesh"]
+size = Vector3(0.02, 1.05, 0.008)
+
+[sub_resource type="BoxMesh" id="post_mesh"]
+size = Vector3(0.05, 2.5, 0.05)
+
+[sub_resource type="BoxMesh" id="bar_mesh"]
+size = Vector3(2.25, 0.05, 0.05)
+
+[node name="Swinger" type="Node3D"]
+
+[node name="Frame" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="PostLeft" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.25, 0)
+mesh = SubResource("post_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="PostRight" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.25, 0)
+mesh = SubResource("post_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="Bar" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+mesh = SubResource("bar_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="Plate" type="RigidBody3D" parent="." node_paths=PackedStringArray("flash_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+collision_layer = 512
+collision_mask = 66
+mass = 7.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -1.2, 0)
+angular_damp = 0.0
+script = ExtResource("swinger")
+flash_mesh = NodePath("Mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
+shape = SubResource("plate_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = SubResource("steel")
+
+[node name="Arm" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.525, 0)
+mesh = SubResource("arm_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="ImpactSound" type="Node" parent="Plate"]
+script = ExtResource("impact_sound")
+
+[node name="Hinge" type="HingeJoint3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+node_a = NodePath("../Frame")
+node_b = NodePath("../Plate")

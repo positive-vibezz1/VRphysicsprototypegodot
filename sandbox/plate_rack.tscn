@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/impact_sound.gd" id="impact_sound"]
+[ext_resource type="Script" path="res://sandbox/target.gd" id="target"]
+[ext_resource type="Script" path="res://sandbox/plate_rack.gd" id="rack"]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.75, 0.3, 0.15, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="post"]
+albedo_color = Color(0.25, 0.25, 0.25, 1)
+
+[sub_resource type="BoxShape3D" id="plate_shape"]
+size = Vector3(0.2, 0.2, 0.01)
+
+[sub_resource type="BoxMesh" id="plate_mesh"]
+size = Vector3(0.2, 0.2, 0.01)
+
+[sub_resource type="BoxMesh" id="rail_mesh"]
+size = Vector3(1.6, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="leg_mesh"]
+size = Vector3(0.05, 0.9, 0.05)
+
+[node name="PlateRack" type="Node3D"]
+script = ExtResource("rack")
+
+[node name="Frame" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="Rail" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("rail_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="LegLeft" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.45, 0)
+mesh = SubResource("leg_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="LegRight" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.45, 0)
+mesh = SubResource("leg_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="Plate1" type="RigidBody3D" parent="." node_paths=PackedStringArray("flash_mesh")]
+transform = Transform3D(1, 0, 0, 0, 0.994522, -0.104528, 0, 0.104528, 0.994522, -0.6, 0.93, 0)
+collision_layer = 512
+collision_mask = 66
+mass = 3.1
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.1, 0)
+script = ExtResource("target")
+flash_mesh = NodePath("Mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plate1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("plate_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Plate1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = SubResource("steel")
+
+[node name="ImpactSound" type="Node" parent="Plate1"]
+script = ExtResource("impact_sound")
+
+[node name="Hinge1" type="HingeJoint3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.6, 0.93, 0)
+node_a = NodePath("../Frame")
+node_b = NodePath("../Plate1")
+angular_limit/enable = true
+angular_limit/upper = 1.6755161
+angular_limit/lower = 0.0
+motor/target_velocity = -2.5
+motor/max_impulse = 0.2
+
+[node name="Plate2" type="RigidBody3D" parent="." node_paths=PackedStringArray("flash_mesh")]
+transform = Transform3D(1, 0, 0, 0, 0.994522, -0.104528, 0, 0.104528, 0.994522, -0.3, 0.93, 0)
+collision_layer = 512
+collision_mask = 66
+mass = 3.1
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.1, 0)
+script = ExtResource("target")
+flash_mesh = NodePath("Mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("plate_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Plate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = SubResource("steel")
+
+[node name="ImpactSound" type="Node" parent="Plate2"]
+script = ExtResource("impact_sound")
+
+[node name="Hinge2" type="HingeJoint3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.3, 0.93, 0)
+node_a = NodePath("../Frame")
+node_b = NodePath("../Plate2")
+angular_limit/enable = true
+angular_limit/upper = 1.6755161
+angular_limit/lower = 0.0
+motor/target_velocity = -2.5
+motor/max_impulse = 0.2
+
+[node name="Plate3" type="RigidBody3D" parent="." node_paths=PackedStringArray("flash_mesh")]
+transform = Transform3D(1, 0, 0, 0, 0.994522, -0.104528, 0, 0.104528, 0.994522, 0, 0.93, 0)
+collision_layer = 512
+collision_mask = 66
+mass = 3.1
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.1, 0)
+script = ExtResource("target")
+flash_mesh = NodePath("Mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plate3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("plate_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Plate3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = SubResource("steel")
+
+[node name="ImpactSound" type="Node" parent="Plate3"]
+script = ExtResource("impact_sound")
+
+[node name="Hinge3" type="HingeJoint3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.93, 0)
+node_a = NodePath("../Frame")
+node_b = NodePath("../Plate3")
+angular_limit/enable = true
+angular_limit/upper = 1.6755161
+angular_limit/lower = 0.0
+motor/target_velocity = -2.5
+motor/max_impulse = 0.2
+
+[node name="Plate4" type="RigidBody3D" parent="." node_paths=PackedStringArray("flash_mesh")]
+transform = Transform3D(1, 0, 0, 0, 0.994522, -0.104528, 0, 0.104528, 0.994522, 0.3, 0.93, 0)
+collision_layer = 512
+collision_mask = 66
+mass = 3.1
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.1, 0)
+script = ExtResource("target")
+flash_mesh = NodePath("Mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plate4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("plate_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Plate4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = SubResource("steel")
+
+[node name="ImpactSound" type="Node" parent="Plate4"]
+script = ExtResource("impact_sound")
+
+[node name="Hinge4" type="HingeJoint3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.3, 0.93, 0)
+node_a = NodePath("../Frame")
+node_b = NodePath("../Plate4")
+angular_limit/enable = true
+angular_limit/upper = 1.6755161
+angular_limit/lower = 0.0
+motor/target_velocity = -2.5
+motor/max_impulse = 0.2
+
+[node name="Plate5" type="RigidBody3D" parent="." node_paths=PackedStringArray("flash_mesh")]
+transform = Transform3D(1, 0, 0, 0, 0.994522, -0.104528, 0, 0.104528, 0.994522, 0.6, 0.93, 0)
+collision_layer = 512
+collision_mask = 66
+mass = 3.1
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.1, 0)
+script = ExtResource("target")
+flash_mesh = NodePath("Mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plate5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("plate_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Plate5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = SubResource("steel")
+
+[node name="ImpactSound" type="Node" parent="Plate5"]
+script = ExtResource("impact_sound")
+
+[node name="Hinge5" type="HingeJoint3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.6, 0.93, 0)
+node_a = NodePath("../Frame")
+node_b = NodePath("../Plate5")
+angular_limit/enable = true
+angular_limit/upper = 1.6755161
+angular_limit/lower = 0.0
+motor/target_velocity = -2.5
+motor/max_impulse = 0.2

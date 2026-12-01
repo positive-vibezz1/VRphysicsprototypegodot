@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://sandbox/range.gd" id="1"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="2"]
@@ -12,6 +12,13 @@
 [ext_resource type="PackedScene" path="res://sandbox/dummy.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://sandbox/block_course.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://sandbox/time_trial.tscn" id="time_trial"]
+[ext_resource type="PackedScene" path="res://sandbox/props/crate.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://sandbox/props/can.tscn" id="can"]
+[ext_resource type="PackedScene" path="res://sandbox/spinner.tscn" id="spinner"]
+[ext_resource type="PackedScene" path="res://sandbox/swinger.tscn" id="swinger"]
+[ext_resource type="PackedScene" path="res://sandbox/plate_rack.tscn" id="plate_rack"]
+[ext_resource type="PackedScene" path="res://sandbox/gong.tscn" id="gong"]
+[ext_resource type="Shader" path="res://sandbox/paper_target.gdshader" id="paper_shader"]
 [ext_resource type="Script" path="res://audio/impact_sound.gd" id="impact_sound"]
 [ext_resource type="Script" path="res://audio/medium_volume.gd" id="medium_volume"]
 [ext_resource type="Resource" path="res://audio/water_medium.tres" id="water_medium"]
@@ -66,23 +73,6 @@ size = Vector3(1.2, 1.8, 0.04)
 [sub_resource type="StandardMaterial3D" id="paper"]
 albedo_color = Color(0.92, 0.9, 0.82, 1)
 
-[sub_resource type="BoxShape3D" id="crate_shape"]
-size = Vector3(0.35, 0.35, 0.35)
-
-[sub_resource type="BoxMesh" id="crate_mesh"]
-size = Vector3(0.35, 0.35, 0.35)
-
-[sub_resource type="CylinderShape3D" id="can_shape"]
-height = 0.12
-radius = 0.033
-
-[sub_resource type="CylinderMesh" id="can_mesh"]
-top_radius = 0.033
-bottom_radius = 0.033
-height = 0.12
-radial_segments = 12
-rings = 1
-
 [sub_resource type="StandardMaterial3D" id="water_material"]
 transparency = 1
 cull_mode = 2
@@ -94,6 +84,29 @@ transparency = 1
 cull_mode = 2
 shading_mode = 0
 albedo_color = Color(1, 0.75, 0.55, 0.12)
+
+[sub_resource type="ShaderMaterial" id="paper_face"]
+shader = ExtResource("paper_shader")
+
+[sub_resource type="BoxShape3D" id="shelf_shape"]
+size = Vector3(1.4, 0.04, 0.18)
+
+[sub_resource type="BoxMesh" id="shelf_mesh"]
+size = Vector3(1.4, 0.04, 0.18)
+
+[sub_resource type="BoxMesh" id="shelf_leg_mesh"]
+size = Vector3(0.05, 0.96, 0.05)
+
+[sub_resource type="BoxShape3D" id="skip_shape"]
+size = Vector3(1.2, 0.05, 1.6)
+
+[sub_resource type="BoxMesh" id="skip_mesh"]
+size = Vector3(1.2, 0.05, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="skip_steel"]
+albedo_color = Color(0.75, 0.3, 0.15, 1)
+metallic = 0.5
+roughness = 0.5
 
 [node name="Range" type="Node3D"]
 script = ExtResource("1")
@@ -197,72 +210,176 @@ shape = SubResource("board_shape")
 
 [node name="Mesh" type="MeshInstance3D" parent="PaperBoard"]
 mesh = SubResource("board_mesh")
-surface_material_override/0 = SubResource("paper")
+surface_material_override/0 = SubResource("paper_face")
 
-[node name="Crate1" type="RigidBody3D" parent="."]
+[node name="Crate1" parent="." instance=ExtResource("crate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.175, -8)
-collision_layer = 512
-collision_mask = 591
-mass = 4.0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Crate1"]
-shape = SubResource("crate_shape")
-
-[node name="Mesh" type="MeshInstance3D" parent="Crate1"]
-mesh = SubResource("crate_mesh")
-surface_material_override/0 = SubResource("wood")
-
-[node name="Crate2" type="RigidBody3D" parent="."]
+[node name="Crate2" parent="." instance=ExtResource("crate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.175, -8)
-collision_layer = 512
-collision_mask = 591
-mass = 4.0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Crate2"]
-shape = SubResource("crate_shape")
-
-[node name="Mesh" type="MeshInstance3D" parent="Crate2"]
-mesh = SubResource("crate_mesh")
-surface_material_override/0 = SubResource("wood")
-
-[node name="Crate3" type="RigidBody3D" parent="."]
+[node name="Crate3" parent="." instance=ExtResource("crate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.525, -8)
-collision_layer = 512
-collision_mask = 591
-mass = 4.0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Crate3"]
-shape = SubResource("crate_shape")
+[node name="Can1" parent="." instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0.76, -8)
 
-[node name="Mesh" type="MeshInstance3D" parent="Crate3"]
-mesh = SubResource("crate_mesh")
+[node name="Can2" parent="." instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.76, -8)
+
+[node name="Shelf" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.98, -5)
+collision_mask = 0
+metadata/surface = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shelf"]
+shape = SubResource("shelf_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Shelf"]
+mesh = SubResource("shelf_mesh")
 surface_material_override/0 = SubResource("wood")
 
-[node name="Can1" type="RigidBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0.76, -8)
-collision_layer = 512
-collision_mask = 591
-mass = 0.35
+[node name="LegLeft" type="MeshInstance3D" parent="Shelf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, -0.5, 0)
+mesh = SubResource("shelf_leg_mesh")
+surface_material_override/0 = SubResource("wood")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Can1"]
-shape = SubResource("can_shape")
+[node name="LegRight" type="MeshInstance3D" parent="Shelf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -0.5, 0)
+mesh = SubResource("shelf_leg_mesh")
+surface_material_override/0 = SubResource("wood")
 
-[node name="Mesh" type="MeshInstance3D" parent="Can1"]
-mesh = SubResource("can_mesh")
-surface_material_override/0 = SubResource("paper")
+[node name="Can3" parent="." instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.06, -5)
 
-[node name="Can2" type="RigidBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.76, -8)
-collision_layer = 512
-collision_mask = 591
-mass = 0.35
+[node name="Can4" parent="." instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 1.06, -5)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Can2"]
-shape = SubResource("can_shape")
+[node name="Can5" parent="." instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 1.06, -5)
 
-[node name="Mesh" type="MeshInstance3D" parent="Can2"]
-mesh = SubResource("can_mesh")
-surface_material_override/0 = SubResource("paper")
+[node name="Can6" parent="." instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 1.06, -5)
+
+[node name="Can7" parent="." instance=ExtResource("can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.06, -5)
+
+[node name="Spinner" parent="." instance=ExtResource("spinner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -12)
+
+[node name="PlateRack" parent="." instance=ExtResource("plate_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -10)
+
+[node name="Swinger" parent="." instance=ExtResource("swinger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -18)
+
+[node name="WaterTank" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.9, -17)
+script = ExtResource("medium_volume")
+medium = ExtResource("water_medium")
+size = Vector3(1.6, 1.8, 2)
+material = SubResource("water_material")
+
+[node name="SteelWet" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -18.6)
+
+[node name="SteelDry" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -18.6)
+
+[node name="SkipPlate" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.990268, -0.139173, 0, 0.139173, 0.990268, 1.2, 0.15, -16)
+collision_mask = 0
+metadata/surface = 7
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SkipPlate"]
+shape = SubResource("skip_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="SkipPlate"]
+mesh = SubResource("skip_mesh")
+surface_material_override/0 = SubResource("skip_steel")
+
+[node name="Gong" parent="." instance=ExtResource("gong")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0.2, -23)
+
+[node name="Sign5m" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.6, -5)
+billboard = 1
+pixel_size = 0.00169
+text = "5 m"
+font_size = 48
+outline_size = 8
+
+[node name="Sign10m" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.6, -10)
+billboard = 1
+pixel_size = 0.00318
+text = "10 m"
+font_size = 48
+outline_size = 8
+
+[node name="Sign25m" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -25)
+billboard = 1
+pixel_size = 0.00788
+text = "25 m"
+font_size = 48
+outline_size = 8
+
+[node name="Sign50m" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.2, -50)
+billboard = 1
+pixel_size = 0.01586
+text = "50 m"
+font_size = 48
+outline_size = 8
+
+[node name="SpinnerSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 1.75, -12)
+billboard = 1
+pixel_size = 0.00393
+text = "SPINNER"
+font_size = 48
+outline_size = 8
+
+[node name="RackSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, -10)
+billboard = 1
+pixel_size = 0.00374
+text = "PLATE RACK"
+font_size = 48
+outline_size = 8
+
+[node name="SwingerSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 2.85, -18)
+billboard = 1
+pixel_size = 0.00577
+text = "SWINGER"
+font_size = 48
+outline_size = 8
+
+[node name="TankSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 2.2, -17)
+billboard = 1
+pixel_size = 0.00584
+text = "WATER TANK"
+font_size = 48
+outline_size = 8
+
+[node name="SkipSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.75, -16)
+billboard = 1
+pixel_size = 0.00505
+text = "SKIP SHOT"
+font_size = 48
+outline_size = 8
+
+[node name="CansSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 1.45, -5)
+billboard = 1
+pixel_size = 0.00198
+text = "CANS"
+font_size = 48
+outline_size = 8
 
 [node name="BlockCourse" parent="." instance=ExtResource("11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 2)
@@ -272,24 +389,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 2)
 [node name="TimeTrial" parent="." node_paths=PackedStringArray("player") instance=ExtResource("time_trial")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 0)
 player = NodePath("../Player")
-
-[node name="ImpactSound" type="Node" parent="Crate1"]
-script = ExtResource("impact_sound")
-surface = 3
-
-[node name="ImpactSound" type="Node" parent="Crate2"]
-script = ExtResource("impact_sound")
-surface = 3
-
-[node name="ImpactSound" type="Node" parent="Crate3"]
-script = ExtResource("impact_sound")
-surface = 3
-
-[node name="ImpactSound" type="Node" parent="Can1"]
-script = ExtResource("impact_sound")
-
-[node name="ImpactSound" type="Node" parent="Can2"]
-script = ExtResource("impact_sound")
 
 [node name="Water" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.25, 0)

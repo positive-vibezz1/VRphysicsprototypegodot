@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/impact_sound.gd" id="impact_sound"]
+[ext_resource type="Script" path="res://sandbox/target.gd" id="target"]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.75, 0.3, 0.15, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="post"]
+albedo_color = Color(0.25, 0.25, 0.25, 1)
+
+[sub_resource type="BoxShape3D" id="lower_shape"]
+size = Vector3(0.2, 0.2, 0.01)
+
+[sub_resource type="BoxMesh" id="lower_mesh"]
+size = Vector3(0.2, 0.2, 0.01)
+
+[sub_resource type="BoxShape3D" id="upper_shape"]
+size = Vector3(0.12, 0.12, 0.01)
+
+[sub_resource type="BoxMesh" id="upper_mesh"]
+size = Vector3(0.12, 0.12, 0.01)
+
+[sub_resource type="BoxMesh" id="arm_mesh"]
+size = Vector3(0.03, 0.3, 0.008)
+
+[sub_resource type="BoxMesh" id="post_mesh"]
+size = Vector3(0.04, 1.15, 0.04)
+
+[sub_resource type="BoxMesh" id="axle_mesh"]
+size = Vector3(0.48, 0.02, 0.02)
+
+[node name="Spinner" type="Node3D"]
+
+[node name="Frame" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="PostLeft" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.575, 0)
+mesh = SubResource("post_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="PostRight" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.575, 0)
+mesh = SubResource("post_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="Axle" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("axle_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="Paddle" type="RigidBody3D" parent="." node_paths=PackedStringArray("flash_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+collision_layer = 512
+collision_mask = 66
+mass = 3.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.025, 0)
+can_sleep = false
+angular_damp = 0.15
+script = ExtResource("target")
+flash_mesh = NodePath("LowerMesh")
+
+[node name="LowerShape" type="CollisionShape3D" parent="Paddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+shape = SubResource("lower_shape")
+
+[node name="LowerMesh" type="MeshInstance3D" parent="Paddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+mesh = SubResource("lower_mesh")
+surface_material_override/0 = SubResource("steel")
+
+[node name="UpperShape" type="CollisionShape3D" parent="Paddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("upper_shape")
+
+[node name="UpperMesh" type="MeshInstance3D" parent="Paddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("upper_mesh")
+surface_material_override/0 = SubResource("steel")
+
+[node name="Arm" type="MeshInstance3D" parent="Paddle"]
+mesh = SubResource("arm_mesh")
+surface_material_override/0 = SubResource("post")
+
+[node name="ImpactSound" type="Node" parent="Paddle"]
+script = ExtResource("impact_sound")
+
+[node name="Hinge" type="HingeJoint3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 1.1, 0)
+node_a = NodePath("../Frame")
+node_b = NodePath("../Paddle")

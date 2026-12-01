@@ -236,3 +236,55 @@ func test_a_gun_dropped_on_the_table_rings_both() -> void:
 	Sounds.pool.played.disconnect(listener)
 	assert_has(surfaces, Sounds.Surface.GUN)
 	assert_has(surfaces, Sounds.Surface.WOOD)
+
+
+## From over the table, as someone standing at it would.
+func _shoot_at(cartridge: String, point: Vector3, speed: float) -> void:
+	var from := Vector3(0, 1.5, -0.5)
+	Ballistics.pool.fire_bullet(load(cartridge) as CartridgeSpec, from, (point - from).normalized() * speed)
+
+
+func test_the_stations_stand_ready_and_can_be_seen_from_the_table() -> void:
+	await wait_physics_frames(120)
+	var rack: Node3D = _range.get_node("PlateRack")
+	for i: int in 5:
+		assert_false(rack.is_down(rack.get_node("Plate%d" % (i + 1))), "rack plate %d is up" % (i + 1))
+	assert_gt((_range.get_node("Spinner/Paddle") as Node3D).global_basis.y.y, 0.99, "spinner hangs upright")
+	assert_gt((_range.get_node("Swinger/Plate") as RigidBody3D).angular_velocity.length(), 0.0, "swinger is moving")
+	for i: int in 5:
+		var can: RigidBody3D = _range.get_node("Can%d" % (i + 3))
+		assert_almost_eq(can.global_position.y, 1.06, 0.01, "can %d sits on the shelf" % (i + 3))
+	# Nothing of the world between the table and each thing to shoot at.
+	var space := _range.get_world_3d().direct_space_state
+	for path: String in ["Steel5m/Plate", "Steel10m/Plate", "Steel25m/Plate", "Steel50m/Plate", "SteelWet/Plate",
+			"SteelDry/Plate", "PlateRack/Plate1", "PlateRack/Plate5", "Gong/Plate", "Swinger/Plate", "Dummy/Body", "Can5"]:
+		_assert_seen(space, _range.get_node(path + "/CollisionShape3D"))
+	_assert_seen(space, _range.get_node("Spinner/Paddle/LowerShape"))
+	_assert_seen(space, _range.get_node("SkipPlate/CollisionShape3D"))
+
+
+func _assert_seen(space: PhysicsDirectSpaceState3D, shape: Node3D) -> void:
+	var seen := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(0, 1.5, -0.5), shape.global_position, 1 | 512))
+	assert_eq(seen.get("collider"), shape.get_parent(), "%s is in plain view" % shape.get_parent().get_path())
+
+
+func test_a_shot_skipped_off_the_plate_rings_the_gong() -> void:
+	var gong: Target = _range.get_node("Gong/Plate")
+	await wait_physics_frames(30)
+	_shoot_at("res://weapons/parts/cartridge_9x19.tres", (_range.get_node("SkipPlate") as Node3D).global_position + Vector3(0, 0.03, 0), 370.0)
+	await wait_physics_frames(12)
+	assert_eq(gong.hits, 1, "off the plate and into it")
+	assert_gt(gong.last_energy, 150.0, "with most of what it had")
+
+
+func test_the_water_tank_takes_nearly_everything_out_of_a_pistol_bullet() -> void:
+	var wet: Target = _range.get_node("SteelWet/Plate")
+	var dry: Target = _range.get_node("SteelDry/Plate")
+	await wait_physics_frames(30)
+	_shoot_at("res://weapons/parts/cartridge_9x19.tres", dry.global_position, 370.0)
+	_shoot_at("res://weapons/parts/cartridge_9x19.tres", wet.global_position + Vector3(0, 0.6, 0), 370.0)
+	await wait_seconds(2.0)
+	assert_eq(dry.hits, 1)
+	assert_gt(dry.last_energy, 350.0, "through air it arrives with nearly all of it")
+	# 2 m of water leaves a 9 mm about 8% of its speed, and gravity has it well before it gets to the plate.
+	assert_lt(wet.last_energy, 5.0, "through water there's next to nothing left, if it gets there at all")
